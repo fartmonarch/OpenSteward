@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenSteward 控制台 (M1)</title>
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --border: #334155; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
+    aside { background: var(--panel); border-right: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+    main { display: flex; flex-direction: column; height: 100vh; }
+    header { padding: 12px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; background: #0c4a6e; color: var(--accent); }
+    .badge.ok { background: #14532d; color: #86efac; }
+    #messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 80%; padding: 12px 14px; border-radius: 10px; line-height: 1.5; white-space: pre-wrap; font-size: 14px; }
+    .msg.user { align-self: flex-end; background: #0369a1; }
+    .msg.assistant { align-self: flex-start; background: var(--panel); border: 1px solid var(--border); }
+    .meta { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    form.chat { display: flex; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--border); background: var(--panel); }
+    input, select, button { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+    input { flex: 1; }
+    button { background: #0284c7; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { background: #0369a1; }
+    h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 12px; line-height: 1.6; }
+    .mem-item { display: flex; justify-content: space-between; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .mem-item:last-child { border-bottom: none; }
+    .del-btn { background: transparent; color: #f87171; padding: 0 4px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div>
+      <h2 style="margin:0 0 4px;font-size:18px;">OpenSteward</h2>
+      <div style="font-size:12px;color:var(--muted);">M1: GroupQueue + Prompt Budget</div>
+    </div>
+
+    <div>
+      <h3>实时可观测面板</h3>
+      <div class="card" id="stats">等待首次对话...</div>
+    </div>
+
+    <div>
+      <h3>Workspace 长期记忆</h3>
+      <div class="card">
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <select id="memKind" style="padding:4px 6px;font-size:12px;">
+            <option value="rule">rule</option>
+            <option value="preference">preference</option>
+            <option value="fact">fact</option>
+          </select>
+          <input id="memInput" placeholder="输入长期记忆..." style="padding:4px 8px;font-size:12px;" />
+          <button id="addMemBtn" type="button" style="padding:4px 8px;font-size:12px;">+</button>
+        </div>
+        <div id="memList">加载中...</div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div>当前会话：<strong>default-session</strong></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="badge" id="llmMode">检测中...</span>
+        <span class="badge" id="wsState">WS 连接中...</span>
+      </div>
+    </header>
+    <div id="messages"></div>
+    <form class="chat" id="chatForm">
+      <input id="chatInput" placeholder="输入消息测试流式对话与 GroupQueue 串行调度..." autocomplete="off" />
+      <button type="submit">发送</button>
+    </form>
+  </main>
+
+  <script>
+    const sessionId = 'default-session';
+    const messagesEl = document.getElementById('messages');
+    const statsEl = document.getElementById('stats');
+    const wsStateEl = document.getElementById('wsState');
+    const llmModeEl = document.getElementById('llmMode');
+    const streamNodes = new Map();
+
+    function appendMessageNode(role, content, meta = '') {
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      div.textContent = content;
+      if (meta) {
+        const m = document.createElement('div');
+        m.className = 'meta';
+        m.textContent = meta;
+        div.appendChild(m);
+      }
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return div;
+    }
+
+    async function loadMessages() {
+      const res = await fetch(`/api/sessions/${sessionId}/messages`);
+      const data = await res.json();
+      messagesEl.innerHTML = '';
+      for (const msg of data.messages) {
+        appendMessageNode(msg.role, msg.content);
+      }
+    }
+
+    async function loadMemories() {
+      const res = await fetch('/api/memories');
+      const data = await res.json();
+      const listEl = document.getElementById('memList');
+      if (!data.memories.length) {
+        listEl.innerHTML = '<div style="color:var(--muted)">暂无长期记忆，可添加一条测试注入</div>';
+        return;
+      }
+      listEl.innerHTML = data.memories.map(m =>
+        `<div class="mem-item"><span><strong>[${m.kind}]</strong> ${m.content}</span><button class="del-btn" data-id="${m.id}">✕</button></div>`
+      ).join('');
+      listEl.querySelectorAll('.del-btn').forEach(btn => {
+        btn.onclick = async () => {
+          await fetch('/api/memories/' + btn.dataset.id, { method: 'DELETE' });
+          loadMemories();
+        };
+      });
+    }
+
+    document.getElementById('addMemBtn').onclick = async () => {
+      const input = document.getElementById('memInput');
+      const kind = document.getElementById('memKind').value;
+      if (!input.value.trim()) return;
+      await fetch('/api/memories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, content: input.value.trim() }),
+      });
+      input.value = '';
+      loadMemories();
+    };
+
+    const ws = new WebSocket(`ws://${location.host}/ws`);
+    ws.onopen = () => { wsStateEl.textContent = 'WS 已连接'; wsStateEl.classList.add('ok'); };
+    ws.onclose = () => { wsStateEl.textContent = 'WS 已断开'; wsStateEl.classList.remove('ok'); };
+    ws.onmessage = (ev) => {
+      const data = JSON.parse(ev.data);
+      if (data.type === 'connected') {
+        llmModeEl.textContent = '模式: ' + data.llmMode;
+      } else if (data.type === 'turn.started') {
+        const node = appendMessageNode('assistant', '');
+        streamNodes.set(data.turnId, node);
+        renderStats(data.budgetStats, data.queue);
+      } else if (data.type === 'turn.delta') {
+        const node = streamNodes.get(data.turnId);
+        if (node) {
+          node.textContent += data.delta;
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+      } else if (data.type === 'turn.completed') {
+        const node = streamNodes.get(data.turnId);
+        if (node) {
+          const m = document.createElement('div');
+          m.className = 'meta';
+          m.textContent = `model=${data.model} | used=${data.budgetStats.usedTokens} tok | saved=${data.budgetStats.savedTokens} tok`;
+          node.appendChild(m);
+          streamNodes.delete(data.turnId);
+        }
+        renderStats(data.budgetStats);
+      }
+    };
+
+    function renderStats(budget, queue) {
+      const lines = [];
+      if (queue) {
+        lines.push(`活跃会话: ${queue.activeCount}/${queue.maxConcurrency} | 排队任务: ${queue.totalQueuedTasks}`);
+      }
+      if (budget) {
+        lines.push(`Token 预算: ${budget.usedTokens}/${budget.availableInputBudget} (总预算 ${budget.tokenBudget})`);
+        lines.push(`注入记忆: ${budget.injectedMemoryCount} 条 (裁剪 ${budget.droppedMemoryCount})`);
+        lines.push(`注入历史: ${budget.injectedHistoryCount} 条 (裁剪 ${budget.droppedHistoryCount})`);
+        lines.push(`本次裁剪节省: ${budget.savedTokens} tokens`);
+      }
+      statsEl.innerHTML = lines.join('<br/>');
+    }
+
+    document.getElementById('chatForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const content = input.value.trim();
+      if (!content) return;
+      input.value = '';
+      appendMessageNode('user', content);
+      await fetch(`/api/sessions/${sessionId}/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content }),
+      });
+    };
+
+    loadMessages();
+    loadMemories();
+  </script>
+</body>
+</html>
