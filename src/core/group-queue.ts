@@ -19,20 +19,33 @@ export interface GroupQueueOptions {
   isRetryable?: (err: unknown) => boolean;
 }
 
+/** 队列当前运行态快照（用于健康检查、监控面板与单元测试断言） */
 export interface GroupQueueSnapshot {
+  /** 全局最大并发 Session 数 */
   maxConcurrency: number;
+  /** 当前正在占用执行槽位的 Session 数量 */
   activeCount: number;
+  /** 当前在门外等位的 Session 数量 */
   waitingSessionCount: number;
+  /** 所有 Session 队列中尚未执行完的任务总数 */
   totalQueuedTasks: number;
+  /** 当前正在运行中的 sessionId 列表 */
   activeSessions: string[];
 }
 
+/** 队列中单个待执行任务的内部封装 */
 interface QueuedTask<T = unknown> {
+  /** 递增任务序号（用于日志或追踪） */
   taskId: string;
+  /** 所属对话 Session ID */
   sessionId: string;
+  /** 实际要执行的异步任务函数 */
   fn: () => Promise<T>;
+  /** 任务最终成功时回调给外部 enqueue() 的 Promise */
   resolve: (value: T) => void;
+  /** 重试耗尽或不可重试失败时回调给外部 enqueue() 的 Promise */
   reject: (reason: unknown) => void;
+  /** 已失败重试的次数（初始为 0） */
   attempts: number;
 }
 
@@ -48,10 +61,13 @@ export class GroupQueue {
   private readonly activeSessions = new Set<string>();
   /** 等待获取全局并发槽位的 sessionId 队列（FIFO 公平调度） */
   private readonly waitingSessions: string[] = [];
+  /** 与 waitingSessions 同步的去重集合，防止同一 Session 被重复加入等位队列 */
   private readonly waitingSessionSet = new Set<string>();
+  /** 自增任务序列号生成器 */
   private taskSeq = 0;
 
   constructor(options: GroupQueueOptions = {}) {
+    // 对边界值做兜底保护：并发至少为 1，重试至少为 0，退避延迟至少 1ms
     this.maxConcurrency = Math.max(1, options.maxConcurrency ?? 4);
     this.maxRetries = Math.max(0, options.maxRetries ?? 2);
     this.baseRetryDelayMs = Math.max(1, options.baseRetryDelayMs ?? 300);
@@ -99,6 +115,9 @@ export class GroupQueue {
     };
   }
 
+  /**
+   * 调度入口：决定指定 Session 是立即上岗、继续在原队列等，还是进入全局等位区
+   */
   private scheduleSession(sessionId: string): void {
     // 1. 若该 Session 已有任务在运行，直接返回（保证同会话严格串行）
     if (this.activeSessions.has(sessionId)) return;
@@ -116,18 +135,24 @@ export class GroupQueue {
     }
   }
 
+  /**
+   * 从指定 Session 的队列头部取出下一个任务并占住一个全局并发槽位
+   */
   private startNextForSession(sessionId: string): void {
     const queue = this.sessionQueues.get(sessionId);
+    // 队列已空则清理 Map 条目，并尝试唤醒等位区里的其他 Session
     if (!queue || queue.length === 0) {
       this.sessionQueues.delete(sessionId);
       this.drainWaitingSessions();
       return;
     }
 
+    // 严格 FIFO：从队头取出最早入队的任务，并标记该 Session 进入运行中状态
     const task = queue.shift()!;
     this.activeSessions.add(sessionId);
 
     void this.runTaskWithRetry(task).finally(() => {
+      // 无论成功还是彻底失败，先释放当前 Session 占用的并发槽位
       this.activeSessions.delete(sessionId);
 
       // 当前任务彻底结束后，检查该 Session 是否还有后续排队任务
@@ -141,15 +166,20 @@ export class GroupQueue {
           }
           this.drainWaitingSessions();
         } else {
+          // 门外没有其他等位会话时，直接继续跑自己的下一条
           this.startNextForSession(sessionId);
         }
       } else {
+        // 该 Session 已无待办任务，清理空队列并唤醒其他等待中的 Session
         this.sessionQueues.delete(sessionId);
         this.drainWaitingSessions();
       }
     });
   }
 
+  /**
+   * 只要全局还有空余并发槽位且门外有人等位，就按 FIFO 顺序叫号放行
+   */
   private drainWaitingSessions(): void {
     while (
       this.activeSessions.size < this.maxConcurrency &&
@@ -163,6 +193,9 @@ export class GroupQueue {
     }
   }
 
+  /**
+   * 执行单个任务，并在遇到可重试错误时按指数退避延迟重试
+   */
   private async runTaskWithRetry(task: QueuedTask): Promise<void> {
     while (true) {
       try {
@@ -171,13 +204,14 @@ export class GroupQueue {
         return;
       } catch (err) {
         task.attempts += 1;
+        // 仅当未超过最大重试次数，且调用方判定该错误允许重试时才继续
         const canRetry =
           task.attempts <= this.maxRetries && this.isRetryable(err);
         if (!canRetry) {
           task.reject(err);
           return;
         }
-        // 指数退避：base * 2^(attempts - 1)
+        // 指数退避：第 1 次等 base*1，第 2 次等 base*2，第 3 次等 base*4...
         const delayMs = this.baseRetryDelayMs * 2 ** (task.attempts - 1);
         await new Promise((resolve) => setTimeout(resolve, delayMs));
       }

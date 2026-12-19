@@ -18,11 +18,11 @@
   - `npm run typecheck`
   - `npm test`（覆盖 Group Queue 并发/重试单测、Prompt 预算裁剪单测）
 - **人工验收清单（验收全部打勾后再 Commit）**
-  - [ ] 本地执行 `npm run dev` 后，访问 `http://127.0.0.1:3000` 可正常打开控制台并完成至少 1 轮流式对话
-  - [ ] `npm run typecheck` 与 `npm test` 全部通过（0 报错）
-  - [ ] 已走读并理解 `src/core/group-queue.ts` 的串行锁、并发槽位与退避重试逻辑
-  - [ ] 已走读并理解 `src/core/prompt-budget.ts` 的注入优先级与历史滑动窗口裁剪逻辑
-  - [ ] 确认 `.env`、本地 `data/` 数据库文件已被 `.gitignore` 正确忽略，无任何 API Key 泄露风险
+  - [x] 本地执行 `npm run dev` 后，访问 `http://127.0.0.1:3000` 可正常打开控制台并完成至少 1 轮流式对话
+  - [x] `npm run typecheck` 与 `npm test` 全部通过（0 报错）
+  - [x] 已走读并理解 `src/core/group-queue.ts` 的串行锁、并发槽位与退避重试逻辑
+  - [x] 已走读并理解 `src/core/prompt-budget.ts` 的注入优先级与历史滑动窗口裁剪逻辑
+  - [x] 确认 `.env`、本地 `data/` 数据库文件已被 `.gitignore` 正确忽略，无任何 API Key 泄露风险
 - **建议 Commit Message**：`feat(core): bootstrap runtime with GroupQueue and PromptBudgetManager`
 
 ---
