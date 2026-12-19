@@ -120,6 +120,42 @@ export class StewardDB {
 
       CREATE INDEX IF NOT EXISTS idx_tool_invocations_session
         ON tool_invocations(session_id, created_at DESC);
+
+      CREATE TABLE IF NOT EXISTS structured_memories (
+        id TEXT PRIMARY KEY,
+        workspace_id TEXT NOT NULL,
+        category TEXT NOT NULL CHECK (category IN ('fact', 'decision', 'lesson', 'todo')),
+        content TEXT NOT NULL,
+        source_session_id TEXT NOT NULL,
+        version INTEGER NOT NULL DEFAULT 1,
+        expires_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_structured_memories_ws_cat
+        ON structured_memories(workspace_id, category, updated_at DESC);
+
+      CREATE TABLE IF NOT EXISTS memory_snapshots (
+        turn_id TEXT PRIMARY KEY,
+        workspace_id TEXT NOT NULL,
+        query_text TEXT NOT NULL,
+        entries_json TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS memory_grants (
+        id TEXT PRIMARY KEY,
+        entry_id TEXT NOT NULL,
+        granted_version INTEGER NOT NULL,
+        target_workspace_id TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('active', 'stale', 'revoked')),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(entry_id, target_workspace_id),
+        FOREIGN KEY (entry_id) REFERENCES structured_memories(id) ON DELETE CASCADE
+      );
     `);
   }
 
