@@ -92,6 +92,34 @@ export class StewardDB {
 
       CREATE INDEX IF NOT EXISTS idx_memories_workspace_priority
         ON memories(workspace_id, priority DESC);
+
+      CREATE TABLE IF NOT EXISTS tool_invocations (
+        id TEXT PRIMARY KEY,
+        session_id TEXT NOT NULL,
+        turn_id TEXT NOT NULL,
+        tool_call_id TEXT NOT NULL,
+        tool_name TEXT NOT NULL,
+        risk_level TEXT NOT NULL CHECK (risk_level IN ('low', 'high')),
+        args_json TEXT NOT NULL,
+        args_hash TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (
+          status IN ('pending_approval', 'approved', 'rejected', 'completed', 'failed')
+        ),
+        approval_note TEXT,
+        approved_args_hash TEXT,
+        result_json TEXT,
+        error_text TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(turn_id, tool_call_id, args_hash),
+        FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_tool_invocations_status
+        ON tool_invocations(status, created_at DESC);
+
+      CREATE INDEX IF NOT EXISTS idx_tool_invocations_session
+        ON tool_invocations(session_id, created_at DESC);
     `);
   }
 

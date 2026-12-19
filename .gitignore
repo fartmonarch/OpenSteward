@@ -20,5 +20,8 @@ data/
 .DS_Store
 Thumbs.db
 
+# Local editor config
+.vscode/
+
 # Vscode
 .vscode/

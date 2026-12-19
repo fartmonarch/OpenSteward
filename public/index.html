@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OpenSteward 控制台 (M1)</title>
+  <title>OpenSteward 控制台 (M2)</title>
   <style>
     :root { --bg: #0f172a; --panel: #1e293b; --border: #334155; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; }
     * { box-sizing: border-box; }
@@ -34,12 +34,24 @@
   <aside>
     <div>
       <h2 style="margin:0 0 4px;font-size:18px;">OpenSteward</h2>
-      <div style="font-size:12px;color:var(--muted);">M1: GroupQueue + Prompt Budget</div>
+      <div style="font-size:12px;color:var(--muted);">M2: HITL Approval + Durable Ledger</div>
     </div>
 
     <div>
       <h3>实时可观测面板</h3>
       <div class="card" id="stats">等待首次对话...</div>
+    </div>
+
+    <div>
+      <h3>工具与 HITL 审批 (模块 C)</h3>
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <button id="btnLowTool" type="button" style="padding:4px 8px;font-size:12px;background:#0f766e;">只读状态</button>
+          <button id="btnHighTool" type="button" style="padding:4px 8px;font-size:12px;background:#b45309;">高危写入</button>
+          <button id="btnReplayTool" type="button" style="padding:4px 8px;font-size:12px;background:#475569;" title="用相同的 turnId/toolCallId 重放上一次高危调用">幂等重放</button>
+        </div>
+        <div id="approvalList" style="color:var(--muted);">暂无待审批操作</div>
+      </div>
     </div>
 
     <div>
@@ -198,6 +210,99 @@
 
     loadMessages();
     loadMemories();
+    loadApprovals();
+
+    let lastHighCall = null;
+
+    async function loadApprovals() {
+      const res = await fetch(`/api/approvals?sessionId=${sessionId}`);
+      const data = await res.json();
+      const el = document.getElementById('approvalList');
+      const items = [...data.pending, ...data.recent.filter(r => r.status !== 'pending_approval').slice(0, 3)];
+      if (!items.length) {
+        el.innerHTML = '<div style="color:var(--muted)">暂无工具调用记录</div>';
+        return;
+      }
+      el.innerHTML = items.map(inv => {
+        const badgeColor = inv.status === 'pending_approval' ? '#f59e0b' : inv.status === 'completed' ? '#22c55e' : '#f87171';
+        const actions = inv.status === 'pending_approval'
+          ? `<div style="display:flex;gap:6px;margin-top:6px;">
+               <button class="approve-btn" data-id="${inv.id}" data-hash="${inv.args_hash}" style="padding:3px 8px;font-size:11px;background:#16a34a;">批准执行</button>
+               <button class="reject-btn" data-id="${inv.id}" style="padding:3px 8px;font-size:11px;background:#dc2626;">拒绝</button>
+             </div>`
+          : '';
+        return `<div class="mem-item" style="flex-direction:column;align-items:stretch;">
+          <div><strong>${inv.tool_name}</strong> <span style="color:${badgeColor}">[${inv.status}]</span></div>
+          <div style="color:var(--muted);word-break:break-all;">args: ${inv.args_json}</div>
+          <div style="color:var(--muted);font-family:monospace;">hash: ${inv.args_hash.slice(0, 12)}…</div>
+          ${actions}
+        </div>`;
+      }).join('');
+
+      el.querySelectorAll('.approve-btn').forEach(btn => {
+        btn.onclick = async () => {
+          const resp = await fetch(`/api/approvals/${btn.dataset.id}/approve`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ expectedArgsHash: btn.dataset.hash }),
+          });
+          const result = await resp.json();
+          appendMessageNode('assistant', `[审批已批准] ${result.invocation?.tool_name} 执行完成：${JSON.stringify(result.result)} (idempotentHit=${result.idempotentHit})`);
+          loadApprovals();
+        };
+      });
+
+      el.querySelectorAll('.reject-btn').forEach(btn => {
+        btn.onclick = async () => {
+          const resp = await fetch(`/api/approvals/${btn.dataset.id}/reject`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ note: '用户手动拒绝' }),
+          });
+          const result = await resp.json();
+          appendMessageNode('assistant', `[审批已拒绝] ${result.invocation?.tool_name} 已安全中止`);
+          loadApprovals();
+        };
+      });
+    }
+
+    async function invokeTool(payload) {
+      const resp = await fetch(`/api/sessions/${sessionId}/tools/invoke`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (data.error) {
+        appendMessageNode('assistant', `[工具错误] ${data.error}`);
+      } else if (data.requiresApproval) {
+        appendMessageNode('assistant', `[HITL 挂起] 高危工具 ${data.invocation.tool_name} 等待人工审批 (idempotentHit=${data.idempotentHit})`);
+      } else {
+        appendMessageNode('assistant', `[工具结果] ${data.invocation.tool_name}: ${JSON.stringify(data.result)} (idempotentHit=${data.idempotentHit})`);
+      }
+      loadApprovals();
+    }
+
+    document.getElementById('btnLowTool').onclick = () =>
+      invokeTool({ toolName: 'system_status', args: {} });
+
+    document.getElementById('btnHighTool').onclick = () => {
+      lastHighCall = {
+        turnId: 'turn_demo_' + Date.now(),
+        toolCallId: 'call_write_1',
+        toolName: 'write_sandbox_file',
+        args: { filename: 'hello.txt', content: 'Approved at ' + new Date().toISOString() },
+      };
+      invokeTool(lastHighCall);
+    };
+
+    document.getElementById('btnReplayTool').onclick = () => {
+      if (!lastHighCall) {
+        appendMessageNode('assistant', '[提示] 请先点击一次“高危写入”，再点“幂等重放”');
+        return;
+      }
+      invokeTool(lastHighCall);
+    };
   </script>
 </body>
 </html>

@@ -12,6 +12,8 @@ import {
   assemblePromptWithBudget,
   estimateTokens,
 } from './core/prompt-budget.js';
+import { createDefaultToolRegistry } from './core/tool-policy.js';
+import { DurableLedger } from './core/durable-ledger.js';
 import { LlmClient } from './llm/client.js';
 
 // 加载 .env（Node 22+ 原生支持，文件不存在时静默忽略）
@@ -27,6 +29,9 @@ const PROMPT_TOKEN_BUDGET = Number(process.env.PROMPT_TOKEN_BUDGET ?? 4000);
 
 const db = new StewardDB(path.resolve(process.cwd(), 'data', 'opensteward.db'));
 const memoryStore = new MemoryStore(db);
+const sandboxDir = path.resolve(process.cwd(), 'data', 'sandbox');
+const toolRegistry = createDefaultToolRegistry();
+const durableLedger = new DurableLedger(db, toolRegistry, sandboxDir);
 const groupQueue = new GroupQueue({
   maxConcurrency: MAX_CONCURRENT_SESSIONS,
   maxRetries: 2,
@@ -113,6 +118,104 @@ app.post('/api/memories', async (c) => {
 app.delete('/api/memories/:id', (c) => {
   const ok = memoryStore.remove(c.req.param('id'));
   return c.json({ deleted: ok });
+});
+
+// ─── 模块 C：工具风险门控、HITL 人工审批与 Durable 幂等账本 ─────
+app.get('/api/tools', (c) => {
+  return c.json({ tools: toolRegistry.list() });
+});
+
+app.get('/api/approvals', (c) => {
+  const sessionId = c.req.query('sessionId');
+  return c.json({
+    pending: durableLedger.listPending(sessionId),
+    recent: durableLedger.listRecent(sessionId, 20),
+  });
+});
+
+app.post('/api/sessions/:id/tools/invoke', async (c) => {
+  const sessionId = c.req.param('id');
+  const session = db.getSession(sessionId);
+  if (!session) {
+    return c.json({ error: 'Session not found' }, 404);
+  }
+
+  const body = (await c.req.json().catch(() => ({}))) as {
+    toolName?: string;
+    args?: Record<string, unknown>;
+    turnId?: string;
+    toolCallId?: string;
+  };
+  if (!body.toolName?.trim()) {
+    return c.json({ error: 'toolName is required' }, 400);
+  }
+
+  try {
+    const res = await durableLedger.invoke({
+      sessionId,
+      turnId: body.turnId?.trim() || `turn_tool_${crypto.randomUUID().slice(0, 6)}`,
+      toolCallId: body.toolCallId?.trim() || `call_${crypto.randomUUID().slice(0, 6)}`,
+      toolName: body.toolName.trim(),
+      args: body.args ?? {},
+    });
+
+    if (res.requiresApproval) {
+      broadcast({ type: 'approval.required', invocation: res.invocation });
+    } else {
+      broadcast({
+        type: 'tool.completed',
+        invocation: res.invocation,
+        result: res.result,
+        idempotentHit: res.idempotentHit,
+      });
+    }
+    return c.json(res);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return c.json({ error: message }, 400);
+  }
+});
+
+app.post('/api/approvals/:id/approve', async (c) => {
+  const invocationId = c.req.param('id');
+  const body = (await c.req.json().catch(() => ({}))) as {
+    expectedArgsHash?: string;
+    note?: string;
+  };
+  if (!body.expectedArgsHash?.trim()) {
+    return c.json({ error: 'expectedArgsHash is required' }, 400);
+  }
+
+  try {
+    const res = await durableLedger.approve(
+      invocationId,
+      body.expectedArgsHash.trim(),
+      body.note,
+    );
+    broadcast({
+      type: 'tool.completed',
+      invocation: res.invocation,
+      result: res.result,
+      idempotentHit: res.idempotentHit,
+    });
+    return c.json(res);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return c.json({ error: message }, 400);
+  }
+});
+
+app.post('/api/approvals/:id/reject', async (c) => {
+  const invocationId = c.req.param('id');
+  const body = (await c.req.json().catch(() => ({}))) as { note?: string };
+  try {
+    const invocation = durableLedger.reject(invocationId, body.note);
+    broadcast({ type: 'approval.rejected', invocation });
+    return c.json({ invocation });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return c.json({ error: message }, 400);
+  }
 });
 
 /**
