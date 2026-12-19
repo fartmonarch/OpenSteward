@@ -397,6 +397,57 @@ interface ImportPluginArgs {
   report: ImportReport;
 }
 
+const TRANSIENT_RENAME_ERROR_CODES = new Set(['EPERM', 'EBUSY', 'EACCES']);
+
+/**
+ * Rename a freshly populated snapshot directory with bounded async backoff.
+ * On Windows NTFS, Defender / Search Indexer frequently holds a transient
+ * handle immediately after writing many small files, triggering EPERM/EBUSY.
+ */
+export async function renameDirectoryWithRetry(
+  srcDir: string,
+  targetDir: string,
+  options: {
+    maxRetries?: number;
+    baseDelayMs?: number;
+    renameFn?: (oldPath: string, newPath: string) => void;
+    copyFallbackFn?: (src: string, dest: string) => void;
+  } = {},
+): Promise<'renamed' | 'skipped_existing' | 'copied_fallback'> {
+  const maxRetries = Math.max(0, options.maxRetries ?? 5);
+  const baseDelayMs = Math.max(1, options.baseDelayMs ?? 25);
+  const renameFn = options.renameFn ?? ((a, b) => fs.renameSync(a, b));
+  const copyFallbackFn =
+    options.copyFallbackFn ??
+    ((src, dest) => fs.cpSync(src, dest, { recursive: true, force: true }));
+
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    try {
+      renameFn(srcDir, targetDir);
+      return 'renamed';
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException)?.code;
+      if (fs.existsSync(targetDir)) {
+        return 'skipped_existing';
+      }
+      if (!code || !TRANSIENT_RENAME_ERROR_CODES.has(code)) {
+        throw err;
+      }
+      if (attempt < maxRetries) {
+        const delayMs = baseDelayMs * 2 ** attempt;
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        continue;
+      }
+      // Last resort on Windows when a transient lock outlasts the retry budget.
+      copyFallbackFn(srcDir, targetDir);
+      verifyManifestPresent(targetDir);
+      return 'copied_fallback';
+    }
+  }
+
+  throw new Error(`Failed to move snapshot directory to ${targetDir}`);
+}
+
 /**
  * Import one plugin: hash sources, see if catalog already has that snapshot,
  * if not copy to a tmp dir then atomic-rename into `versions/{hash}/`.
@@ -425,9 +476,20 @@ async function importPluginSnapshot(args: ImportPluginArgs): Promise<void> {
     try {
       copyDirectoryFiltered(pluginDir, tmpDir);
       verifyManifestPresent(tmpDir);
-      // rename(2) is atomic on the same fs. Catalog snapshot is now visible.
-      fs.renameSync(tmpDir, targetDir);
-      report.snapshotsCreated += 1;
+      // rename(2) is atomic on POSIX; retry transient EPERM/EBUSY on Windows NTFS.
+      const moveOutcome = await renameDirectoryWithRetry(tmpDir, targetDir);
+      if (moveOutcome === 'copied_fallback') {
+        try {
+          fs.rmSync(tmpDir, { recursive: true, force: true });
+        } catch {
+          /* best effort cleanup */
+        }
+      }
+      if (moveOutcome === 'skipped_existing') {
+        report.snapshotsSkipped += 1;
+      } else {
+        report.snapshotsCreated += 1;
+      }
     } catch (err) {
       try {
         fs.rmSync(tmpDir, { recursive: true, force: true });
