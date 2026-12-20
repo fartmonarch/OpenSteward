@@ -116,11 +116,11 @@ export function LocalDeviceSetup({ onCreated, beforeConnect }: { onCreated: () =
     } finally { setBusy(false); }
   }
   if (!paths) return <p className="text-sm">正在检查本机节点环境…</p>;
-  if (!paths.available) return <p className="text-sm text-muted-foreground">本机向导需要 macOS 上可用的 OpenDot 设备节点运行环境；其他设备请使用本地节点配置。</p>;
+  if (!paths.available) return <p className="text-sm text-muted-foreground">本机向导需要 macOS 上可用的 OpenSteward 设备节点运行环境；其他设备请使用本地节点配置。</p>;
   return <section className="space-y-3 rounded-xl border border-border p-4">
     <h2 className="font-semibold">连接本机电脑操作</h2>
     <label className="block text-sm">连接方式<select className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3" value={kind} onChange={(event) => setKind(event.target.value as typeof kind)}><option value="computer">电脑操作（自动选择窗口）</option><option value="kimicu">指定窗口（高级）</option><option value="webbridge">WebBridge 页面读取</option></select></label>
-    {kind === 'computer' ? <div className="space-y-2"><p className="text-sm text-muted-foreground">连接后，Dot 可以发现窗口并请求操作授权。请确保 KimiCU 已安装，并在 macOS 中授予其辅助功能权限。</p><Button type="button" variant="outline" onClick={() => { void api.post('/api/local-device-setup/permissions', { permission: 'accessibility' }).catch(() => setError('无法打开系统设置，请手动打开隐私与安全性 → 辅助功能。')); }}>打开 macOS 辅助功能设置</Button></div> : kind === 'kimicu' ? <>
+    {kind === 'computer' ? <div className="space-y-2"><p className="text-sm text-muted-foreground">连接后，Steward 可以发现窗口并请求操作授权。请确保 KimiCU 已安装，并在 macOS 中授予其辅助功能权限。</p><Button type="button" variant="outline" onClick={() => { void api.post('/api/local-device-setup/permissions', { permission: 'accessibility' }).catch(() => setError('无法打开系统设置，请手动打开隐私与安全性 → 辅助功能。')); }}>打开 macOS 辅助功能设置</Button></div> : kind === 'kimicu' ? <>
       <Button type="button" variant="outline" disabled={loadingWindows} onClick={() => void listWindows()}>{loadingWindows ? '正在读取窗口…' : '选择本机窗口'}</Button>
       {windows.length > 0 && <label className="block text-sm">可见窗口<select className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3" defaultValue="" onChange={(event) => {
         const chosen = windows.find((entry) => String(entry.windowId) === event.target.value);

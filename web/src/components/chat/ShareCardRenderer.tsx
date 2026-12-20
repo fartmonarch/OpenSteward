@@ -210,7 +210,7 @@ export const ShareCardRenderer = forwardRef<
       >
         <img
           src={appIconUrl}
-          alt="OpenDot"
+          alt="OpenSteward"
           style={{ width: 16, height: 16, borderRadius: 3 }}
         />
         <span style={{ fontSize: 12, color: '#94a3b8' }}>

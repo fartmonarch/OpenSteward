@@ -40,7 +40,7 @@ export function GroupSettingsSheet({
       <SheetHeader className="relative shrink-0 border-b pr-16">
         <SheetTitle>群聊设置</SheetTitle>
         <SheetDescription>
-          邀请 Dot、调整回复方式，或管理文件与工具。
+          邀请 Steward、调整回复方式，或管理文件与工具。
         </SheetDescription>
         <SheetClose asChild>
           <Button

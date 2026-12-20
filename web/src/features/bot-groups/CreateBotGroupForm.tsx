@@ -63,7 +63,7 @@ export function CreateBotGroupForm({
         setError('');
       })
       .catch(() => {
-        if (alive) setError('无法读取可邀请的 Dot，请重新打开后重试。');
+        if (alive) setError('无法读取可邀请的 Steward，请重新打开后重试。');
       })
       .finally(() => {
         if (alive) setLoading(false);
@@ -137,7 +137,7 @@ export function CreateBotGroupForm({
         aria-describedby={helpId}
         className="min-w-0"
       >
-        <legend className="text-sm font-medium">邀请 Dot</legend>
+        <legend className="text-sm font-medium">邀请 Steward</legend>
         <p id={helpId} className="mt-1 text-sm text-muted-foreground">
           可多选，一起加入这个群聊。之后仍可添加或移除。
         </p>
@@ -148,11 +148,11 @@ export function CreateBotGroupForm({
               className="pointer-events-none absolute left-3 top-3 size-5 text-muted-foreground"
             />
             <input
-              aria-label="搜索可邀请的 Dot"
+              aria-label="搜索可邀请的 Steward"
               className={control + ' pl-10'}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="搜索 Dot"
+              placeholder="搜索 Steward"
             />
           </label>
         )}
@@ -192,13 +192,13 @@ export function CreateBotGroupForm({
           ))}
           {!loading && choices.length > 0 && visible.length === 0 && (
             <p className="py-3 text-sm text-muted-foreground">
-              没有找到匹配的 Dot。
+              没有找到匹配的 Steward。
             </p>
           )}
         </div>
         {!loading && choices.length > 0 && (
           <p role="status" className="mt-2 text-sm text-muted-foreground">
-            已选择 {selected.length} 个 Dot
+            已选择 {selected.length} 个 Steward
             {selected.length === 0
               ? '，请至少选择一个。'
               : selected.length === 49
@@ -208,11 +208,11 @@ export function CreateBotGroupForm({
         )}
       </fieldset>
       <p className="text-xs text-muted-foreground">
-        Dot 默认可阅读群内消息并回复；文件和工具等额外能力之后再设置。
+        Steward 默认可阅读群内消息并回复；文件和工具等额外能力之后再设置。
       </p>
       {loading && (
         <p role="status" className="text-sm text-muted-foreground">
-          正在读取可邀请的 Dot…
+          正在读取可邀请的 Steward…
         </p>
       )}
       {!loading && !error && !enabled && (
@@ -228,13 +228,13 @@ export function CreateBotGroupForm({
             to="/bots?create=1"
             className="block min-h-11 py-3 text-sm underline"
           >
-            先新建一个 Dot，再创建群聊
+            先新建一个 Steward，再创建群聊
           </Link>
         )}
       {command.pending &&
         selected.some((id) => !choices.some((dot) => dot.id === id)) && (
           <p role="status" className="text-sm text-muted-foreground">
-            部分已选 Dot 当前不可用；待确认操作仍保留原来的选择。
+            部分已选 Steward 当前不可用；待确认操作仍保留原来的选择。
           </p>
         )}
       {(error || command.error) && (

@@ -89,7 +89,7 @@ export function ImportantNotifications() {
               任务：{item.task_title} · {item.task_id}
             </p>
           )}
-          {item.dot_name && <p className="break-words">Dot：{item.dot_name}</p>}
+          {item.dot_name && <p className="break-words">Steward：{item.dot_name}</p>}
           {item.kind === 'approval_pending' && (
             <p>审批编号：{item.id.slice('approval:'.length)}</p>
           )}
@@ -137,7 +137,7 @@ export function ImportantNotifications() {
                 className="min-h-11 underline"
                 onClick={() => void mute('dot', item.dot_id!, true)}
               >
-                静音此 Dot
+                静音此 Steward
               </button>
             )}
           </div>
@@ -154,7 +154,7 @@ export function ImportantNotifications() {
               className="flex flex-wrap items-center gap-3 text-sm"
             >
               <span className="break-all">
-                {m.scope_kind === 'task' ? '任务' : 'Dot'}：{m.scope_id}
+                {m.scope_kind === 'task' ? '任务' : 'Steward'}：{m.scope_id}
               </span>
               <button
                 className="min-h-11 underline"

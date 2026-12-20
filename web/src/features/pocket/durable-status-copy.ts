@@ -26,7 +26,7 @@ export function durableStatusLine(input: {
   currentTool?: string | null;
   partialText?: string;
 }): string | null {
-  const name = input.dotName.trim() || 'Dot';
+  const name = input.dotName.trim() || 'Steward';
   if (
     (input.pendingApprovals ?? 0) > 0 ||
     input.executionState === 'waiting_for_approval'

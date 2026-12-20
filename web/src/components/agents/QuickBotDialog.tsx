@@ -440,22 +440,22 @@ export function QuickBotProvider({ children }: { children: ReactNode }) {
             {view !== 'browse' && (
               <button
                 type="button"
-                aria-label="返回 Dot 和对话"
+                aria-label="返回 Steward 和对话"
                 onClick={browse}
                 disabled={busy}
                 className="mb-2 flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground disabled:opacity-50"
               >
-                <ArrowLeft className="size-4" /> Dot 和对话
+                <ArrowLeft className="size-4" /> Steward 和对话
               </button>
             )}
             <SheetTitle>
               {view === 'create'
-                ? '创建新 Dot'
+                ? '创建新 Steward'
                 : view === 'group-create'
                   ? '新建群聊'
                   : view === 'history'
                     ? '对话列表'
-                    : 'Dot 和对话'}
+                    : 'Steward 和对话'}
             </SheetTitle>
             <SheetDescription>
               {view === 'create'
@@ -463,13 +463,13 @@ export function QuickBotProvider({ children }: { children: ReactNode }) {
                 : view === 'group-create'
                   ? '给小队起个名字，在这里一起推进工作。'
                   : view === 'history'
-                    ? '切换当前 Dot 的对话，或返回查找其他 Dot。'
-                    : '找到你的 Dot，继续之前的对话。'}
+                    ? '切换当前 Steward 的对话，或返回查找其他 Steward。'
+                    : '找到你的 Steward，继续之前的对话。'}
             </SheetDescription>
             <button
               type="button"
               aria-label={
-                view === 'create' ? '关闭新建 Dot' : '关闭 Dot 和对话'
+                view === 'create' ? '关闭新建 Steward' : '关闭 Steward 和对话'
               }
               disabled={busy}
               onClick={close}
@@ -495,7 +495,7 @@ export function QuickBotProvider({ children }: { children: ReactNode }) {
                   }}
                   className="flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-lg px-2 text-sm text-muted-foreground aria-pressed:bg-background aria-pressed:font-medium aria-pressed:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                 >
-                  <Plus className="size-4" aria-hidden="true" /> 新建 Dot
+                  <Plus className="size-4" aria-hidden="true" /> 新建 Steward
                 </button>
                 <button
                   type="button"
@@ -543,21 +543,21 @@ export function QuickBotProvider({ children }: { children: ReactNode }) {
                 <div className="flex justify-center">
                   <BotAvatar
                     botId={draft.request_id}
-                    name={draft.name || '新 Dot'}
+                    name={draft.name || '新 Steward'}
                     shape={draft.avatar_shape}
                     color={draft.avatar_color}
                     size="xl"
                   />
                 </div>
                 <label className="block">
-                  <span className="sr-only">Dot 名称</span>
+                  <span className="sr-only">Steward 名称</span>
                   <Input
                     ref={nameInput}
                     value={draft.name}
                     maxLength={80}
                     disabled={locked || busy}
                     onChange={(event) => field({ name: event.target.value })}
-                    placeholder="给你的 Dot 起个名字"
+                    placeholder="给你的 Steward 起个名字"
                     className="min-h-11 text-center text-base"
                   />
                 </label>
@@ -630,7 +630,7 @@ export function ConversationNavigationTrigger() {
   return (
     <button
       type="button"
-      aria-label="Dot 和对话"
+      aria-label="Steward 和对话"
       aria-haspopup="dialog"
       onClick={navigation.browse}
       className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"

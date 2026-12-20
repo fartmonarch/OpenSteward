@@ -187,17 +187,17 @@ export function LoginPage() {
           <div className="w-9 h-9 rounded-xl overflow-hidden">
             <img
               src={appIconUrl}
-              alt="OpenDot"
+              alt="OpenSteward"
               className="w-full h-full object-cover"
             />
           </div>
           <span className="text-lg font-semibold text-foreground tracking-tight">
-            OpenDot
+            OpenSteward
           </span>
         </div>
         <div className="flex items-center gap-2">
           <a
-            href="https://github.com/helsome/OpenDot"
+            href="https://github.com/fartmonarch/OpenSteward"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -228,7 +228,7 @@ export function LoginPage() {
               </h1>
 
               <p className="mt-4 lg:mt-6 text-sm sm:text-base lg:text-lg text-muted-foreground leading-relaxed max-w-lg mx-auto lg:mx-0">
-                把目标交给你的 Dot，让团队持续推进。
+                把目标交给你的 Steward，让团队持续推进。
                 随时查看进展、处理授权，在自己的设备间继续对话。
               </p>
 
@@ -265,7 +265,7 @@ export function LoginPage() {
                   <div className="w-12 h-12 lg:w-14 lg:h-14 rounded-2xl overflow-hidden">
                     <img
                       src={appIconUrl}
-                      alt="OpenDot"
+                      alt="OpenSteward"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -276,7 +276,7 @@ export function LoginPage() {
                 </h2>
                 <p className="text-muted-foreground text-xs lg:text-sm text-center mb-5 lg:mb-6">
                   {tab === 'login'
-                    ? '登录以继续使用 OpenDot'
+                    ? '登录以继续使用 OpenSteward'
                     : regStatus.requireInviteCode
                       ? '需要邀请码才能注册'
                       : '创建你的账户'}

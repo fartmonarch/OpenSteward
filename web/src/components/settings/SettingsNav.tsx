@@ -41,7 +41,7 @@ const accountItems: NavItem[] = [
   { key: 'profile', label: '个人资料', icon: <User className="size-4" /> },
   {
     key: 'mem0-private',
-    label: 'Dot 记忆',
+    label: 'Steward 记忆',
     icon: <Brain className="size-4" />,
   },
   {
@@ -75,7 +75,7 @@ const systemItems: NavItem[] = [
   },
   {
     key: 'main-agent',
-    label: '主 OpenDot',
+    label: '主 OpenSteward',
     icon: <Bot className="size-4" />,
   },
   {
@@ -107,7 +107,7 @@ const managementItems: NavItem[] = [
 
 const aboutItem: NavItem = {
   key: 'about',
-  label: '关于 OpenDot',
+  label: '关于 OpenSteward',
   icon: <Info className="size-4" />,
 };
 

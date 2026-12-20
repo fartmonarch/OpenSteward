@@ -1060,7 +1060,7 @@ export function SmartHomePage() {
 
             {kind === 'mock' && (
               <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
-                会创建测试灯、测试空调和测试开关，用于验证 Dot
+                会创建测试灯、测试空调和测试开关，用于验证 Steward
                 的查询、控制、审批和状态回读。
               </p>
             )}

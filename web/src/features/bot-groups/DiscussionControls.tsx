@@ -58,8 +58,8 @@ export function DiscussionSettingsForm({
       </h3>
       <p className="text-sm text-muted-foreground">
         {memberInbox
-          ? 'Dot 可以在工作时向另一位提问，并根据真实回复继续。公开发言仍受本次讨论额度限制。'
-          : 'Dot 依次阅读群内公开发言，再补充或审查。'}
+          ? 'Steward 可以在工作时向另一位提问，并根据真实回复继续。公开发言仍受本次讨论额度限制。'
+          : 'Steward 依次阅读群内公开发言，再补充或审查。'}
       </p>
       <form
         className="space-y-3"
@@ -128,8 +128,8 @@ export function DiscussionSettingsForm({
               </label>
               <p className="text-xs text-muted-foreground">
                 {memberLimit > 2
-                  ? '选择两至八位在此服务器运行的 Dot'
-                  : '选择两位本机 Dot'}
+                  ? '选择两至八位在此服务器运行的 Steward'
+                  : '选择两位本机 Steward'}
                 ，可在各自工作时收发问题；只分享群内公开内容。从下一次讨论生效。
               </p>
             </>
@@ -139,25 +139,25 @@ export function DiscussionSettingsForm({
               <label className="flex min-h-11 items-center gap-2 text-sm">
                 <input
                   type="checkbox"
-                  aria-label="允许 Dot 相互回应"
+                  aria-label="允许 Steward 相互回应"
                   checked={peerRelay}
                   disabled={!verified || !enabled}
                   onChange={(event) => setPeerRelay(event.target.checked)}
                 />
-                允许 Dot 相互回应
+                允许 Steward 相互回应
               </label>
               <p className="text-xs text-muted-foreground">
-                按成员顺序开始，Dot
+                按成员顺序开始，Steward
                 可以请其他成员接话。仍受轮次和调用预算限制，保存后从下一轮讨论生效。
               </p>
             </>
           )}
         </div>
         <label className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          {memberInbox ? '先响应的 Dot' : '协调 Dot'}
+          {memberInbox ? '先响应的 Steward' : '协调 Steward'}
           <select
             className={field}
-            aria-label={memberInbox ? '先响应的 Dot' : '协调 Dot'}
+            aria-label={memberInbox ? '先响应的 Steward' : '协调 Steward'}
             value={coordinator}
             disabled={!verified}
             onChange={(e) => setCoordinator(e.target.value)}
@@ -170,7 +170,7 @@ export function DiscussionSettingsForm({
           </select>
         </label>
         <fieldset disabled={!verified}>
-          <legend className="mb-1 text-sm">参与讨论的 Dot</legend>
+          <legend className="mb-1 text-sm">参与讨论的 Steward</legend>
           {bots.map((m) => (
             <label
               key={m.subject_id}
@@ -195,8 +195,8 @@ export function DiscussionSettingsForm({
         {memberInbox && (
           <p className="text-xs text-muted-foreground">
             {memberLimit > 2
-              ? '请选择两至八位 Dot，并包含先响应的 Dot。'
-              : '请选择两位 Dot，并包含先响应的 Dot。'}
+              ? '请选择两至八位 Steward，并包含先响应的 Steward。'
+              : '请选择两位 Steward，并包含先响应的 Steward。'}
           </p>
         )}
         <label className="flex items-center justify-between gap-2 text-sm">
@@ -216,10 +216,10 @@ export function DiscussionSettingsForm({
           </select>
         </label>
         <label className="flex items-center justify-between gap-2 text-sm">
-          每个 Dot 最多发言
+          每个 Steward 最多发言
           <select
             className={field}
-            aria-label="每个 Dot 最多发言"
+            aria-label="每个 Steward 最多发言"
             value={maxTurnsPerDot}
             disabled={!verified}
             onChange={(e) => {
@@ -235,11 +235,11 @@ export function DiscussionSettingsForm({
           </select>
         </label>
         <p className="text-xs text-muted-foreground">
-          使用各 Dot
+          使用各 Steward
           已配置的模型，开启即可讨论。文件和工具等额外能力可按需在高级设置中添加。
           {memberInbox || peerRelay
             ? '新讨论会优先响应你点名的参与成员。'
-            : '讨论外 @ 单个 Dot 时按原有方式定向处理。'}
+            : '讨论外 @ 单个 Steward 时按原有方式定向处理。'}
           讨论中可以继续补充要求。
         </p>
         <button
@@ -282,7 +282,7 @@ export function DiscussionActivity({
     run.stop_state ?? (run.status === 'cancelled' ? 'uncertain' : null);
   const name = (profileId: string) =>
     snapshot.members.find((m) => m.kind === 'bot' && m.subject_id === profileId)
-      ?.display_name ?? 'Dot';
+      ?.display_name ?? 'Steward';
   const failure =
     botGroupErrorMessage(run.error_code) ??
     (run.error_code === 'GROUP_DISCUSSION_PROVIDER_FAILED'
@@ -343,7 +343,7 @@ export function DiscussionActivity({
             </p>
           )}
           {awaiting.length > 0 && (
-            <span className="block" aria-label="等待确认的 Dot">
+            <span className="block" aria-label="等待确认的 Steward">
               {awaiting
                 .map(
                   (item) =>
@@ -382,9 +382,9 @@ export function DiscussionActivity({
       {detailed &&
         stopMember &&
         !!snapshot.discussion?.member_tasks?.length && (
-          <section className="px-3 pb-3" aria-label="本轮 Dot 回复">
+          <section className="px-3 pb-3" aria-label="本轮 Steward 回复">
             <p className="py-2 text-xs text-muted-foreground">
-              可单独停止一位 Dot
+              可单独停止一位 Steward
               的本轮回复。其他成员和单独启动的后台工作会继续。
             </p>
             <ul className="divide-y divide-border">

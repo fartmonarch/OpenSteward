@@ -63,7 +63,7 @@ const FONT_OPTIONS: {
 }[] = [
   {
     value: 'default',
-    label: 'OpenDot',
+    label: 'OpenSteward',
     sample: 'Hello 你好',
     fontFamily: "'DM Sans', system-ui, sans-serif",
   },

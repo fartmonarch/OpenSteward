@@ -58,7 +58,7 @@ export function BotDetail({
   ];
   const policy = profile.effective_runtime_policy ?? profile.runtime_policy;
   return (
-    <div className="space-y-5" aria-label="Dot 详情">
+    <div className="space-y-5" aria-label="Steward 详情">
       <div className="flex items-center gap-3">
         <BotIdentityAvatar
           bot={profileIdentity(profile)}
@@ -72,7 +72,7 @@ export function BotDetail({
           </p>
         </div>
       </div>
-      <div role="tablist" aria-label="Dot 详情栏目" className="bot-detail-tabs">
+      <div role="tablist" aria-label="Steward 详情栏目" className="bot-detail-tabs">
         {tabs.map(([id, label]) => (
           <button
             key={id}
@@ -222,7 +222,7 @@ export function BotDetail({
               }}
             >
               <label className="block space-y-2">
-                <span>Dot 名称</span>
+                <span>Steward 名称</span>
                 <Input
                   value={name}
                   onChange={(event) => setName(event.target.value)}
@@ -248,7 +248,7 @@ export function BotDetail({
               to={'/agent-profiles?agent=' + encodeURIComponent(profile.id)}
               className="product-action-secondary"
             >
-              配置 Dot
+              配置 Steward
             </Link>
           </>
         )}

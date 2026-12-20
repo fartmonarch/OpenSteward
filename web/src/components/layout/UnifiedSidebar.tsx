@@ -345,16 +345,16 @@ export function UnifiedSidebar({
               ) : (
                 <button
                   type="button"
-                  aria-label="Dot 和对话"
+                  aria-label="Steward 和对话"
                   onClick={quickBot?.browse}
                   className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left text-sm text-muted-foreground"
                 >
                   <Search size={16} />
-                  <span className="truncate">Dot 和对话</span>
+                  <span className="truncate">Steward 和对话</span>
                 </button>
               )}
               <button
-                aria-label="新建 Dot"
+                aria-label="新建 Steward"
                 onClick={quickBot?.show}
                 className="product-icon-action"
               >
@@ -367,8 +367,8 @@ export function UnifiedSidebar({
               <button
                 type="button"
                 className="product-nav-link"
-                aria-label="Dot 和对话"
-                title="Dot 和对话"
+                aria-label="Steward 和对话"
+                title="Steward 和对话"
                 onClick={quickBot?.browse}
               >
                 <Search aria-hidden="true" />
@@ -376,8 +376,8 @@ export function UnifiedSidebar({
               <button
                 type="button"
                 className="product-nav-link"
-                aria-label="新建 Dot"
-                title="新建 Dot"
+                aria-label="新建 Steward"
+                title="新建 Steward"
                 onClick={quickBot?.show}
               >
                 <Plus aria-hidden="true" />
@@ -427,7 +427,7 @@ export function UnifiedSidebar({
             <div className="conversation-rail-list">
               <NavLink
                 to="/bots?view=team"
-                aria-label="我的 Dot"
+                aria-label="我的 Steward"
                 className="product-nav-section block"
               >
                 DOTS
@@ -535,7 +535,7 @@ export function UnifiedSidebar({
                   className="product-nav-link"
                   onClick={quickBot?.browse}
                 >
-                  <Search size={16} /> 浏览全部 Dot 和对话
+                  <Search size={16} /> 浏览全部 Steward 和对话
                 </button>
               )}
               <details className="rail-workspaces">
@@ -679,7 +679,7 @@ export function UnifiedSidebar({
         onClose={closeClear}
         onConfirm={handleClearConfirm}
         title="重建工作区"
-        message={`确认重建「${clearState.name}」？会永久删除全部聊天记录、上下文、所有子对话及其消息、工作目录文件，以及该工作区的全部 Memory（含版本历史、遗忘记录和 OpenDot 称呼偏好）；Home 还会重置首次唤醒状态。关联定时任务会停止并移入回收站，运行历史与持久化目录 (data/extra/) 保留。不可撤销。`}
+        message={`确认重建「${clearState.name}」？会永久删除全部聊天记录、上下文、所有子对话及其消息、工作目录文件，以及该工作区的全部 Memory（含版本历史、遗忘记录和 OpenSteward 称呼偏好）；Home 还会重置首次唤醒状态。关联定时任务会停止并移入回收站，运行历史与持久化目录 (data/extra/) 保留。不可撤销。`}
         confirmText="确认重建"
         confirmVariant="danger"
         loading={clearLoading}

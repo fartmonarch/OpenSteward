@@ -380,7 +380,7 @@ export function McpServerDetail({ server, onDeleted }: McpServerDetailProps) {
                     disabled={saving}
                     onChange={(event) => setEditPiEnabled(event.target.checked)}
                   />
-                  允许在本机 Node Dot 会话中选择此 MCP
+                  允许在本机 Node Steward 会话中选择此 MCP
                 </label>
                 {editPiEnabled && (
                   <label className="block space-y-1 text-sm">

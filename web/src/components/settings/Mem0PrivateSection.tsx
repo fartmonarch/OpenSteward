@@ -10,8 +10,8 @@ type Policy = {
   captureEnabled: boolean;
   version: number;
 };
-type Dot = { id: string; name: string; policy: Policy };
-type Settings = { credentialConfigured: boolean; dots: Dot[] };
+type Steward = { id: string; name: string; policy: Policy };
+type Settings = { credentialConfigured: boolean; dots: Steward[] };
 
 function errorMessage(error: unknown) {
   return error && typeof error === 'object' && 'message' in error
@@ -68,7 +68,7 @@ export function Mem0PrivateSection() {
     }
   }
 
-  async function savePolicy(dot: Dot, policy: Policy) {
+  async function savePolicy(dot: Steward, policy: Policy) {
     setBusy(dot.id);
     try {
       const result = await api.put<{ policy: Policy }>(
@@ -100,8 +100,8 @@ export function Mem0PrivateSection() {
   return (
     <div className="max-w-3xl space-y-6">
       <p className="text-sm leading-6 text-muted-foreground">
-        Mem0 用于 Dot 私聊的跨会话记忆。Node Durable 和 Coding
-        私聊可按设置召回并写入；只有你逐个开启的 Dot
+        Mem0 用于 Steward 私聊的跨会话记忆。Node Durable 和 Coding
+        私聊可按设置召回并写入；只有你逐个开启的 Steward
         会读取或发送内容。群聊、消息渠道和云端执行不会使用这里的私人记忆。
       </p>
       <section className="rounded-xl border border-border p-4 sm:p-5">
@@ -111,7 +111,7 @@ export function Mem0PrivateSection() {
             ? '正在读取连接状态…'
             : settings.credentialConfigured
               ? '已配置 API Key。密钥只保存在宿主机加密存储中，页面不会回显。'
-              : '尚未配置 API Key；所有 Dot 均不会向 Mem0 发起请求。'}
+              : '尚未配置 API Key；所有 Steward 均不会向 Mem0 发起请求。'}
         </p>
         <form
           className="mt-4 flex flex-col gap-3 sm:flex-row"
@@ -153,7 +153,7 @@ export function Mem0PrivateSection() {
         </form>
       </section>
       <section className="space-y-3">
-        <h2 className="font-semibold">每个 Dot 单独授权</h2>
+        <h2 className="font-semibold">每个 Steward 单独授权</h2>
         {loadError && (
           <div
             role="alert"
@@ -190,7 +190,7 @@ function DotPolicyCard({
   disabled,
   onSave,
 }: {
-  dot: Dot;
+  dot: Steward;
   disabled: boolean;
   onSave: (policy: Policy) => void;
 }) {
@@ -217,7 +217,7 @@ function DotPolicyCard({
               setPolicy({ ...policy, enabled: event.target.checked })
             }
           />
-          启用这个 Dot 的 Mem0 记忆
+          启用这个 Steward 的 Mem0 记忆
         </label>
         <label className="flex min-h-11 cursor-pointer items-center gap-3">
           <input

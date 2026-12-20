@@ -287,7 +287,7 @@ export function TeamHome({
                   className="goal-compose-sheet px-5"
                 >
                   <SheetHeader className="px-0 pr-9">
-                    <SheetTitle>交给 Dot 和团队</SheetTitle>
+                    <SheetTitle>交给 Steward 和团队</SheetTitle>
                     <SheetDescription>
                       确认目标、完成条件与授权预算。声明资料不会自动授予访问权限。
                     </SheetDescription>
@@ -343,7 +343,7 @@ export function TeamHome({
                       disabled={busy || retry}
                     >
                       <legend className="mb-1 text-sm">
-                        协调员可选择的 Dot（最多两个，按所选顺序推进）
+                        协调员可选择的 Steward（最多两个，按所选顺序推进）
                       </legend>
                       {team?.bots.map((bot) => (
                         <label
@@ -441,7 +441,7 @@ export function TeamHome({
                         ? '正在确认委托…'
                         : retry
                           ? '使用原提交重试'
-                          : '交给 Dot 和团队'}
+                          : '交给 Steward 和团队'}
                     </button>
                   </form>
                 </SheetContent>

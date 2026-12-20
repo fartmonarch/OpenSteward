@@ -487,7 +487,7 @@ export function AddMcpServerDialog({
                 disabled={submitting || serverType === 'sse'}
                 onChange={(event) => setPiEnabled(event.target.checked)}
               />
-              允许在本机 Node Dot 会话中选择此 MCP
+              允许在本机 Node Steward 会话中选择此 MCP
             </label>
             {piEnabled && (
               <label className="block space-y-1 text-sm">

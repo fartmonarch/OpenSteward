@@ -12,8 +12,8 @@ export function SidebarSearch({
     <div className="rakazo-sidebar-search">
       <Search size={16} aria-hidden="true" />
       <input
-        aria-label="搜索 Dot 和对话"
-        placeholder="搜索 Dot 和对话"
+        aria-label="搜索 Steward 和对话"
+        placeholder="搜索 Steward 和对话"
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />

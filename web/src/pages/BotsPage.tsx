@@ -264,7 +264,7 @@ export function BotsPage() {
   }, [teamView, owner, entryTarget?.id, historyRequested, openBot]);
   if (!teamView)
     return (
-      <main className="chief-entry" aria-label="Dot 对话入口">
+      <main className="chief-entry" aria-label="Steward 对话入口">
         <p role={entryError || profilesError ? 'alert' : 'status'}>
           {entryError ||
             profilesError ||
@@ -297,12 +297,12 @@ export function BotsPage() {
       </main>
     );
   return (
-    <main ref={home} className="chief-page" aria-label="我的 Dot">
+    <main ref={home} className="chief-page" aria-label="我的 Steward">
       {teamView ? (
         <header className="team-page-heading">
           <div>
             <p className="product-metadata">MY TEAM</p>
-            <h1 className="product-page-title">我的 Dot</h1>
+            <h1 className="product-page-title">我的 Steward</h1>
           </div>
           <Link
             to="/agent-profiles?create=1"
@@ -339,7 +339,7 @@ export function BotsPage() {
         {!teamView && (
           <div className="flex items-center justify-between">
             <h2 id="bots-heading" className="product-section-title">
-              我的 Dot
+              我的 Steward
             </h2>
             <Link
               to="/agent-profiles?create=1"
@@ -449,7 +449,7 @@ export function BotsPage() {
                       : target
                         ? '开始对话'
                         : profile.is_default
-                          ? '连接你的 Dot'
+                          ? '连接你的 Steward'
                           : '准备对话'}
                   </button>
                 </div>

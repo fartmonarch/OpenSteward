@@ -49,7 +49,7 @@ export function ChiefComposer({
     }
   }
   return (
-    <section className="chief-composer" aria-label="与 Dot 对话">
+    <section className="chief-composer" aria-label="与 Steward 对话">
       <div className="chief-greeting">
         {bot ? (
           <BotIdentityAvatar bot={bot} state={avatarState} size="lg" />
@@ -74,8 +74,8 @@ export function ChiefComposer({
       >
         <textarea
           ref={textarea}
-          aria-label="告诉 Dot 你想做什么"
-          placeholder="告诉 Dot 你的想法…"
+          aria-label="告诉 Steward 你想做什么"
+          placeholder="告诉 Steward 你的想法…"
           value={text}
           maxLength={16000}
           disabled={pending || sending || uncertain || !available}
@@ -99,11 +99,11 @@ export function ChiefComposer({
         />
         <div className="chief-input-footer">
           <span>
-            {available ? 'Dot 会在原来的对话中接手' : '正在连接你的 Dot…'}
+            {available ? 'Steward 会在原来的对话中接手' : '正在连接你的 Steward…'}
           </span>
           <button
             type="submit"
-            aria-label="发送给 Dot"
+            aria-label="发送给 Steward"
             disabled={
               !text.trim() || pending || sending || uncertain || !available
             }
@@ -121,7 +121,7 @@ export function ChiefComposer({
             className="min-h-11 inline-flex items-center gap-2 underline"
           >
             <MessageCircle size={16} />
-            查看 Dot 对话
+            查看 Steward 对话
           </button>
         </div>
       )}

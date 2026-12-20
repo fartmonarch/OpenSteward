@@ -2866,7 +2866,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
         if (typeof document === 'undefined' || !document.hidden) {
           showToast(`${desc} ${status}`, event.taskSummary);
         }
-        notifyIfHidden(`OpenDot: ${desc} ${status}`, event.taskSummary);
+        notifyIfHidden(`OpenSteward: ${desc} ${status}`, event.taskSummary);
       }
 
       set((s) => {

@@ -138,7 +138,7 @@ function GroupList() {
       aria-label="Bot 群聊"
     >
       <Link to="/bots" className="text-sm text-muted-foreground">
-        返回我的 Dot
+        返回我的 Steward
       </Link>
       <div className="flex items-center justify-between gap-3">
         <h1 className="product-page-title">团队群聊</h1>
@@ -766,7 +766,7 @@ function GroupConversation({ id }: { id: string }) {
                 >
                   {snapshot.discussion?.settings
                     ? '继续群聊讨论'
-                    : '允许 Dot 相互回应'}
+                    : '允许 Steward 相互回应'}
                   <span className="ml-2 text-xs text-muted-foreground">
                     受模型用量上限约束
                   </span>
@@ -937,14 +937,14 @@ function GroupConversation({ id }: { id: string }) {
                 <label className="flex min-h-11 items-center gap-2 px-4 text-sm">
                   <input
                     type="checkbox"
-                    aria-label="发送消息时让 Dot 回复"
+                    aria-label="发送消息时让 Steward 回复"
                     checked={dispatch}
                     disabled={!writable}
                     onChange={(event) => setDispatch(event.target.checked)}
                   />
                   {snapshot.discussion?.settings?.enabled
-                    ? '发送消息时让 Dot 一起讨论'
-                    : '发送消息时让 Dot 回复'}
+                    ? '发送消息时让 Steward 一起讨论'
+                    : '发送消息时让 Steward 回复'}
                 </label>
               )}
               {(command.error || command.pending) && (
@@ -977,7 +977,7 @@ function GroupConversation({ id }: { id: string }) {
               {owner && !!snapshot.discussion?.mcp_sessions?.length && (
                 <details className="border-b px-4 py-2">
                   <summary className="min-h-11 cursor-pointer py-3 text-sm">
-                    Dot 外部工具授权
+                    Steward 外部工具授权
                   </summary>
                   <div className="space-y-4 pb-4">
                     {snapshot.discussion.mcp_sessions.map((session) => (
@@ -1025,7 +1025,7 @@ function GroupConversation({ id }: { id: string }) {
                   成员与范围
                 </summary>
                 <p className="my-3 text-xs text-muted-foreground">
-                  邀请已有 Dot
+                  邀请已有 Steward
                   即可参与群聊。普通对话无需逐个设置范围或模型授权。
                 </p>
                 <ul className="space-y-3">
@@ -1498,7 +1498,7 @@ function GroupMessageBody({
         name:
           snapshot.members.find(
             (member) => member.kind === 'bot' && member.subject_id === id,
-          )?.display_name ?? '历史 Dot',
+          )?.display_name ?? '历史 Steward',
       }))}
     />
   );

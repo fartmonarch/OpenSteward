@@ -72,7 +72,7 @@ export function GroupExecutions({
     <section aria-label="Bot 任务" className="space-y-3">
       <h2 className="product-section-title">对话与后台工作</h2>
       <p className="text-xs text-muted-foreground">
-        Dot
+        Steward
         使用已配置的模型继续对话，离开页面后仍可处理。文件与工具等额外能力按需设置。
       </p>
       {showTasks &&

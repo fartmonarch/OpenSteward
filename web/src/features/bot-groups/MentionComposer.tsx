@@ -95,7 +95,7 @@ export function MentionComposer({
         id={listId + '-input'}
         ref={input}
         className="group-message-input"
-        placeholder="输入消息，使用 @ 选择 Dot…"
+        placeholder="输入消息，使用 @ 选择 Steward…"
         maxLength={16000}
         value={value}
         disabled={disabled}
@@ -161,7 +161,7 @@ export function MentionComposer({
         <div
           role="listbox"
           id={listId}
-          aria-label="选择提及的 Dot"
+          aria-label="选择提及的 Steward"
           className="group-mention-menu"
         >
           {options.map((bot, index) => (
@@ -187,7 +187,7 @@ export function MentionComposer({
         </div>
       )}
       {!!mentions.length && (
-        <div className="flex flex-wrap gap-2" aria-label="已选择 Dot">
+        <div className="flex flex-wrap gap-2" aria-label="已选择 Steward">
           {mentions.map((id) => {
             const bot = bots.find((item) => item.id === id);
             return bot ? (
@@ -211,7 +211,7 @@ export function MentionComposer({
         <button
           type="button"
           className="product-icon-action"
-          aria-label="提及 Dot"
+          aria-label="提及 Steward"
           disabled={disabled || mentions.length >= 2}
           onClick={() => {
             const start = input.current?.selectionStart ?? value.length,
@@ -233,7 +233,7 @@ export function MentionComposer({
         >
           @
         </button>
-        <span className="text-xs text-muted-foreground">最多提及两个 Dot</span>
+        <span className="text-xs text-muted-foreground">最多提及两个 Steward</span>
       </div>
     </div>
   );

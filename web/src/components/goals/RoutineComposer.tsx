@@ -235,7 +235,7 @@ export function RoutineComposer({
       ) : pending.length === 0 ? (
         <>
           <label className="block text-sm">
-            工作区与 Dot
+            工作区与 Steward
             <select
               disabled={busy}
               className={field}
@@ -344,7 +344,7 @@ export function RoutineComposer({
               >
                 <p>目标：{item.draft.objective}</p>
                 <p>
-                  工作区：{target?.name ?? item.draft.workspaceJid} · Dot：
+                  工作区：{target?.name ?? item.draft.workspaceJid} · Steward：
                   {target?.profileName ?? item.draft.targetDotId}
                 </p>
                 <p>

@@ -1,5 +1,5 @@
 import { appIconUrl } from './brand';
-const DEFAULT_AGENT_NAME = 'OpenDot';
+const DEFAULT_AGENT_NAME = 'OpenSteward';
 
 export interface AgentDisplayIdentity {
   name: string;

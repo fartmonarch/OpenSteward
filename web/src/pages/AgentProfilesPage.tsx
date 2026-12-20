@@ -451,7 +451,7 @@ export function AgentProfilesPage() {
 
   const managedSkillsError = useMemo(
     () =>
-      skillSelectionError(' OpenDot Skill', {
+      skillSelectionError(' OpenSteward Skill', {
         mode: skillsMode,
         ids: skillIds,
       }),
@@ -826,7 +826,7 @@ export function AgentProfilesPage() {
       setSelectedId(profile.id);
       setAllowedSearchParams({ agent: profile.id }, { replace: true });
       toast.success(
-        '已创建智能体；当前未绑定工作区，Session 与 Memory 均和 OpenDot 隔离',
+        '已创建智能体；当前未绑定工作区，Session 与 Memory 均和 OpenSteward 隔离',
       );
     } catch (err) {
       toast.error(getErrorMessage(err, '创建失败'));
@@ -1127,7 +1127,7 @@ export function AgentProfilesPage() {
       (candidate) => candidate.jid === workspaceJid,
     );
     if (workspace?.is_home) {
-      toast.error('Home Workspace 固定归属内置 OpenDot，不能迁移');
+      toast.error('Home Workspace 固定归属内置 OpenSteward，不能迁移');
       return;
     }
     const target = profiles.find((profile) => profile.id === targetProfileId);
@@ -1230,7 +1230,7 @@ export function AgentProfilesPage() {
       <aside className="border-b border-border bg-muted/20 min-[1101px]:sticky min-[1101px]:top-0 min-[1101px]:flex min-[1101px]:h-dvh min-[1101px]:w-64 min-[1101px]:flex-none min-[1101px]:flex-col min-[1101px]:border-b-0 min-[1101px]:border-r">
         <div className="flex items-center gap-3 px-4 py-4 lg:px-5 lg:pt-6">
           <div className="min-w-0 flex-1">
-            <h1 className="text-lg font-medium text-foreground">Dot 配置</h1>
+            <h1 className="text-lg font-medium text-foreground">Steward 配置</h1>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {customProfiles.length} 个智能体
             </p>
@@ -1632,7 +1632,7 @@ export function AgentProfilesPage() {
                         <div className="flex flex-wrap items-center gap-4">
                           <BotAvatar
                             botId={selected?.id ?? 'draft'}
-                            name={name || '新 Dot'}
+                            name={name || '新 Steward'}
                             imageUrl={avatarUrl}
                             emoji={avatarEmoji}
                             color={avatarColor}
@@ -1742,7 +1742,7 @@ export function AgentProfilesPage() {
                               将 ~/.claude 作为用户配置层叠加，包含提示词、
                               Rules、Agents、Commands、Hooks、Workflows、 Output
                               Styles、Plugins 与设置（含宿主机 MCP）。工作区仍是
-                              运行目录；OpenDot MCP 与宿主机 Skills
+                              运行目录；OpenSteward MCP 与宿主机 Skills
                               继续由“能力配置”独立控制。
                             </div>
                           </div>
@@ -1766,7 +1766,7 @@ export function AgentProfilesPage() {
                         <h2 className="text-sm font-semibold">宿主机配置</h2>
                         <p className="mt-1 text-xs leading-5 text-muted-foreground">
                           决定是否将管理员的 ~/.claude 作为完整用户配置层叠加；
-                          工作区仍是运行目录。宿主机 MCP 随配置加载，OpenDot MCP
+                          工作区仍是运行目录。宿主机 MCP 随配置加载，OpenSteward MCP
                           与宿主机 Skills 在“能力配置”中独立设置。
                         </p>
                       </div>
@@ -1783,7 +1783,7 @@ export function AgentProfilesPage() {
                           className={`rounded-lg border p-4 text-left ${contextSource === 'managed' ? 'border-primary bg-primary/5' : 'hover:bg-muted'}`}
                         >
                           <span className="block text-sm font-medium">
-                            OpenDot 托管
+                            OpenSteward 托管
                           </span>
                           <span className="mt-1 block text-xs leading-5 text-muted-foreground">
                             不加载宿主机原生配置。Skills 与 MCP
@@ -1804,7 +1804,7 @@ export function AgentProfilesPage() {
                           <span className="mt-1 block text-xs leading-5 text-muted-foreground">
                             加载设置、提示词、Rules、Agents、Commands、Hooks、
                             Workflows、Output Styles、Plugins 与宿主机 MCP；
-                            OpenDot MCP 和宿主机 Skills 仍由下一步单独控制。
+                            OpenSteward MCP 和宿主机 Skills 仍由下一步单独控制。
                           </span>
                         </button>
                       </div>
@@ -1905,7 +1905,7 @@ export function AgentProfilesPage() {
                           }
                         />
                         <SummaryItem
-                          label="OpenDot Skills"
+                          label="OpenSteward Skills"
                           value={
                             skillsMode === 'inherit'
                               ? '全部已启用'
@@ -1922,7 +1922,7 @@ export function AgentProfilesPage() {
                           )}
                         />
                         <SummaryItem
-                          label="OpenDot MCP"
+                          label="OpenSteward MCP"
                           value={
                             mcpMode === 'inherit'
                               ? '全部已启用'
@@ -1962,7 +1962,7 @@ export function AgentProfilesPage() {
                       </h2>
                       <p className="mt-1 text-xs leading-5 text-muted-foreground">
                         按来源配置
-                        Skills。OpenDot、宿主机与工作区能力会在运行时叠加；
+                        Skills。OpenSteward、宿主机与工作区能力会在运行时叠加；
                         同名项以“最终生效能力”中的结果为准。
                       </p>
                     </div>
@@ -1993,10 +1993,10 @@ export function AgentProfilesPage() {
                       <section className="min-w-0 space-y-2 border-t border-border pt-5">
                         <div>
                           <h3 className="text-sm font-semibold text-foreground">
-                            OpenDot MCP
+                            OpenSteward MCP
                           </h3>
                           <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                            控制 OpenDot 额外附加的 MCP；宿主机 MCP
+                            控制 OpenSteward 额外附加的 MCP；宿主机 MCP
                             仍由上一步的宿主机配置控制。
                           </p>
                         </div>
@@ -2015,25 +2015,25 @@ export function AgentProfilesPage() {
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="inherit">
-                                使用全部 OpenDot MCP
+                                使用全部 OpenSteward MCP
                               </SelectItem>
                               <SelectItem value="custom">
-                                只允许所选 OpenDot MCP
+                                只允许所选 OpenSteward MCP
                               </SelectItem>
                               <SelectItem value="disabled">
-                                关闭 OpenDot MCP
+                                关闭 OpenSteward MCP
                               </SelectItem>
                             </SelectContent>
                           </Select>
                           {mcpMode === 'custom' && (
                             <PolicyResourcePicker
-                              label="选择 OpenDot MCP"
+                              label="选择 OpenSteward MCP"
                               options={mcpOptions}
                               selectedIds={mcpIds}
                               onChange={setMcpIds}
                               loading={mcpLoading}
                               error={mcpError}
-                              emptyText="没有已启用的 OpenDot MCP"
+                              emptyText="没有已启用的 OpenSteward MCP"
                             />
                           )}
                         </div>

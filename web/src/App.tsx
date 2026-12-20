@@ -188,7 +188,7 @@ const appRoutes = createRoutesFromElements(
         element={
           <div className="p-4">
             <p>会话列表在当前界面中不可用。</p>
-            <Link to="/bots?view=team">浏览我的 Dot</Link>
+            <Link to="/bots?view=team">浏览我的 Steward</Link>
           </div>
         }
       />

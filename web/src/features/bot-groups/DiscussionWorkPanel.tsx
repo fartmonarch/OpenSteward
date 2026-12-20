@@ -31,7 +31,7 @@ export function DiscussionWorkPanel({
   const name = (id: string) =>
     snapshot.members.find(
       (member) => member.kind === 'bot' && member.subject_id === id,
-    )?.display_name ?? 'Dot';
+    )?.display_name ?? 'Steward';
   return (
     <section aria-label="群聊后台工作" className="space-y-3 border-b px-4 py-4">
       <h3 className="text-sm font-medium">后台协作</h3>

@@ -64,7 +64,7 @@ export function DeviceControlSection() {
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {isAdmin && settings && (settings.enabled ? settings.mcpEnabled : settings.source !== 'environment') && (computerConfigured ? <section className="rounded-xl border border-border p-4 space-y-3">
       <p className="text-sm">电脑操作已启用 · {computerOnline ? '本机在线' : '本机离线或正在连接'}</p>
-      <p className="text-sm text-muted-foreground">你可以在对话中让 Dot 打开应用并操作；具体调用需要授权。</p>
+      <p className="text-sm text-muted-foreground">你可以在对话中让 Steward 打开应用并操作；具体调用需要授权。</p>
       <Button variant="outline" disabled={busy} onClick={() => { setBusy(true); void api.delete('/api/local-device-setup/computer').then(() => setRevision((value) => value + 1)).catch(() => setError('关闭电脑操作失败，请稍后重试。')).finally(() => setBusy(false)); }}>关闭电脑操作</Button>
     </section> : <LocalDeviceSetup beforeConnect={async () => {
       if (settings.enabled) return;

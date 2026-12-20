@@ -20,7 +20,7 @@ interface NavItem {
   hideOnMobile?: boolean;
 }
 
-export function productNavItems(goalsEnabled: boolean, dotName = 'OpenDot') {
+export function productNavItems(goalsEnabled: boolean, dotName = 'OpenSteward') {
   return [
     {
       path: BOT_FIRST_HOME_ENABLED ? '/bots' : '/chat',
@@ -33,7 +33,7 @@ export function productNavItems(goalsEnabled: boolean, dotName = 'OpenDot') {
           {
             path: '/bots?view=team',
             icon: Users,
-            label: '我的 Dot',
+            label: '我的 Steward',
             section: 'MY TEAM',
           },
         ]
@@ -56,7 +56,7 @@ export function productNavItems(goalsEnabled: boolean, dotName = 'OpenDot') {
       items.findIndex((other) => other.path === item.path) === index,
   );
 }
-export function mobileNavItems(goalsEnabled: boolean, dotName = 'OpenDot') {
+export function mobileNavItems(goalsEnabled: boolean, dotName = 'OpenSteward') {
   return [
     {
       path: BOT_FIRST_HOME_ENABLED ? '/bots' : '/chat',
@@ -71,9 +71,9 @@ export function mobileNavItems(goalsEnabled: boolean, dotName = 'OpenDot') {
 export { productNavActive, workRailPath } from './nav-routing';
 
 export const baseNavItems: NavItem[] = [
-  { path: '/bots', icon: Bot, label: '我的 Dot' },
+  { path: '/bots', icon: Bot, label: '我的 Steward' },
   { path: '/chat', icon: MessageCircle, label: '会话' },
-  { path: '/agent-profiles', icon: Bot, label: 'Dot 配置', hideOnMobile: true },
+  { path: '/agent-profiles', icon: Bot, label: 'Steward 配置', hideOnMobile: true },
   { path: '/capabilities', icon: Puzzle, label: '能力库' },
   { path: '/tasks', icon: Clock4, label: '任务' },
   { path: '/usage', icon: BarChart3, label: '用量', hideOnMobile: true },

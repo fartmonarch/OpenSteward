@@ -431,7 +431,7 @@ export function BugReportDialog({ open, onClose }: BugReportDialogProps) {
                       key={k}
                       className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded"
                     >
-                      {k === 'Miniclaw版本' ? 'OpenDot版本' : k}: {v}
+                      {k === 'Miniclaw版本' ? 'OpenSteward版本' : k}: {v}
                     </span>
                   ))}
                 </div>

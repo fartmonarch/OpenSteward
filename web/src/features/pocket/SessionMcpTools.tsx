@@ -285,7 +285,7 @@ export function SessionMcpTools({
         ))}
       {!canConsent && (
         <p role="status" className="text-sm text-muted-foreground">
-          这个 Dot 当前没有有效的群聊执行租约。下一轮开始后可授权外部工具。
+          这个 Steward 当前没有有效的群聊执行租约。下一轮开始后可授权外部工具。
         </p>
       )}
       {canConsent && (
@@ -316,11 +316,11 @@ export function SessionMcpTools({
             )}
             {options?.supported && !options.servers.length && (
               <p className="text-sm">
-                当前 Dot 没有可用的外部工具配置。先在{' '}
+                当前 Steward 没有可用的外部工具配置。先在{' '}
                 <Link className="text-primary underline" to="/capabilities/mcp">
                   MCP 服务设置
                 </Link>{' '}
-                中配置服务和 Pi 工具范围，并在 Dot 能力中启用它。
+                中配置服务和 Pi 工具范围，并在 Steward 能力中启用它。
               </p>
             )}
             {!!options?.servers.length && (

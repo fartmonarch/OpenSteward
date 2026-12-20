@@ -231,7 +231,7 @@ export function ComputerApprovals({
 }
 
 function dotNeeds(tool: string): string {
-  return `Dot 请求${labels[tool] ?? '使用电脑'}`;
+  return `Steward 请求${labels[tool] ?? '使用电脑'}`;
 }
 
 export function MainComputerApprovals({ jid }: { jid: string }) {

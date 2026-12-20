@@ -32,7 +32,7 @@ export function SmartHomeHelpPage() {
               </div>
               <p className="text-sm leading-6 text-muted-foreground">
                 先在 Home Assistant
-                中安装对应的品牌集成并确认设备可以正常控制，然后回到 OpenDot：
+                中安装对应的品牌集成并确认设备可以正常控制，然后回到 OpenSteward：
               </p>
               <ol className="list-decimal space-y-1 pl-5 text-sm leading-6 text-muted-foreground">
                 <li>进入「能力库 → 智能家居」。</li>
@@ -55,10 +55,10 @@ export function SmartHomeHelpPage() {
                 这类品牌需要开发对应的 Provider，例如
                 MideaProvider、AqaraProvider、 TuyaProvider 或
                 MatterProvider。Provider 负责账号登录、设备发现、状态读取、
-                控制和能力映射；Dot 仍然只使用统一的智能家居工具。
+                控制和能力映射；Steward 仍然只使用统一的智能家居工具。
               </p>
               <p className="text-sm leading-6 text-muted-foreground">
-                当前 OpenDot 已实现 MockProvider、McpProvider 和
+                当前 OpenSteward 已实现 MockProvider、McpProvider 和
                 HomeAssistantProvider， 并为后续品牌 Provider
                 保留了统一扩展接口。
               </p>
