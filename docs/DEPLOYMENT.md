@@ -90,13 +90,43 @@ pm2 restart opensteward   # 重启服务
 ```
 
 - **数据保护**：升级前备份 `~/apps/OpenSteward/data/`；切勿覆盖 `.env` 与 `data/`。
-- **GitHub Actions 自动 CI/CD（已启用 `.github/workflows/ci-cd.yml`）**：
-  在 GitHub 仓库 `Settings → Secrets and variables → Actions` 添加以下 Secrets，之后每次 `git push origin main` 都会在海外 Runner 自动构建并通过 SCP 推送产物到服务器重启（不覆盖 `.env` 与 `data/`）：
-  | Secret 名称 | 必填 | 示例 / 说明 |
-  | :--- | :---: | :--- |
-  | `DEPLOY_HOST` | 是 | 腾讯云服务器公网 IP |
-  | `DEPLOY_USER` | 是 | SSH 登录用户（如 `ubuntu`） |
-  | `DEPLOY_SSH_KEY` | 是 | 对应用户的 SSH 私钥内容 |
-  | `DEPLOY_PORT` | 否 | SSH 端口（默认 `22`） |
-  | `DEPLOY_PATH` | 否 | 服务器项目路径（默认 `~/apps/OpenSteward`） |
-- **后续演进方向**：按需补齐根目录 `Dockerfile` 与 `docker-compose.yml` 过渡至容器化部署。
+- **常见依赖变更提醒**：CI/CD 仅增量同步编译产物（`dist/`、`web/dist/`、`container/agent-runner/dist/`）与 `package*.json`；若后续新增或升级了 npm 第三方依赖，需 SSH 上服务器补跑一次对应目录的 `npm install` 再 `pm2 restart opensteward`。
+
+## 8. GitHub Actions 自动 CI/CD（已启用 `.github/workflows/ci-cd.yml`）
+
+流水线分为两段：**Build**（海外 Runner 编译后端 / Web / Agent Runner，排除 `*.map`）→ **Deploy**（`rsync -azc --delete` 按内容哈希增量同步至腾讯云 → `pm2 restart opensteward` → 最多 30 秒 `/api/health` 健康检查）。
+
+### 8.1 GitHub Secrets 配置（一次性）
+
+路径：GitHub 仓库 → **Settings → Secrets and variables → Actions → New repository secret**。
+
+| Secret 名称 | 必填 | 示例 / 说明 |
+| :--- | :---: | :--- |
+| `DEPLOY_HOST` | 是 | 腾讯云服务器公网 IP |
+| `DEPLOY_USER` | 是 | SSH 登录用户（如 `ubuntu`） |
+| `DEPLOY_SSH_KEY` | 是 | **无密码私钥全文**（必须保留首尾 `BEGIN` / `END` 两行） |
+| `DEPLOY_PORT` | 否 | SSH 端口（默认 `22`） |
+| `DEPLOY_PATH` | 否 | 服务器项目路径（默认 `~/apps/OpenSteward`） |
+
+> 建议为 CI 单独生成部署密钥：
+> ```bash
+> ssh-keygen -t ed25519 -C "github-actions-opensteward" -f ~/.ssh/opensteward_deploy -N ""
+> cat ~/.ssh/opensteward_deploy.pub >> ~/.ssh/authorized_keys
+> chmod 600 ~/.ssh/authorized_keys
+> ```
+
+### 8.2 日常使用方式（3 种触发场景）
+
+| 场景 | 是否触发构建（Build） | 是否自动部署上线（Deploy） |
+| :--- | :---: | :---: |
+| 向 `main` 分支 `git push` | ✅ | ✅ |
+| 提交 Pull Request 到 `main` | ✅ | ❌（仅校验编译是否通过） |
+| Actions 页面手动点 **Run workflow** | ✅ | ✅ |
+
+- **防并发撞车**：流水线已启用 `concurrency.cancel-in-progress: true`，短时间内连续 push 会自动取消旧任务，只保留最新一次部署。
+- **失败排查与重跑**：打开仓库 **Actions** 标签 → 点进红色任务 → 展开报错步骤看日志；若只是网络抖动或刚改完 Secret，右上角点 **Re-run jobs → Re-run failed jobs** 即可（无需重跑 Build）。
+- **验证线上已生效**：浏览器强制刷新 `https://steward.fartmonarch.xyz`（`Ctrl + Shift + R`），或访问 `https://steward.fartmonarch.xyz/api/health` 确认返回 `{"status":"healthy",...}`。
+
+### 8.3 后续演进方向
+
+- 按需补齐根目录 `Dockerfile` 与 `docker-compose.yml` 过渡至容器化部署。
