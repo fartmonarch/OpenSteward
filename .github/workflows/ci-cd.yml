@@ -109,14 +109,14 @@ jobs:
           # Ensure target subdirectories exist before rsync
           ssh $SSH_OPTS "${DEPLOY_USER}@${DEPLOY_HOST}" "mkdir -p '${REMOTE_DIR}/dist' '${REMOTE_DIR}/web/dist' '${REMOTE_DIR}/container/agent-runner/dist'"
 
-          # Incremental rsync: only changed bytes travel over the wire; NEVER touch server .env or data/
-          rsync -az --delete --stats -e "ssh $SSH_OPTS" \
+          # Incremental rsync (-c checksum): only changed content travels over the wire; NEVER touch server .env or data/
+          rsync -azc --delete --stats -e "ssh $SSH_OPTS" \
             release_unpacked/dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:${REMOTE_DIR}/dist/"
-          rsync -az --delete --stats -e "ssh $SSH_OPTS" \
+          rsync -azc --delete --stats -e "ssh $SSH_OPTS" \
             release_unpacked/web/dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:${REMOTE_DIR}/web/dist/"
-          rsync -az --delete --stats -e "ssh $SSH_OPTS" \
+          rsync -azc --delete --stats -e "ssh $SSH_OPTS" \
             release_unpacked/container/agent-runner/dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:${REMOTE_DIR}/container/agent-runner/dist/"
-          rsync -az -e "ssh $SSH_OPTS" \
+          rsync -azc -e "ssh $SSH_OPTS" \
             release_unpacked/package.json release_unpacked/package-lock.json \
             "${DEPLOY_USER}@${DEPLOY_HOST}:${REMOTE_DIR}/"
 
