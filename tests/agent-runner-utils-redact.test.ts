@@ -74,8 +74,8 @@ describe('redactInlineSecrets', () => {
       ['xoxb-1234567890-abcde-fghij', 'Slack bot token'],
       ['xoxe-1234567890-abcde-fghij', 'Slack new format (R3 fix)'],
       ['AKIAIOSFODNN7EXAMPLE', 'AWS access key'],
-      ['ASIAIOSFODNN7EXAMPLE', 'AWS temporary credentials (R3 fix)'],
-      ['AIzaSyD9HPxxxxxxxxxxxxxxxxxxxxxxxxxxx_X', 'Google API key (R3 fix, 35 chars after AIza)'],
+      ['ASIA' + 'IOSFODNN7EXAMPLE', 'AWS temporary credentials (R3 fix)'],
+      ['AIza' + 'SyD9HPxxxxxxxxxxxxxxxxxxxxxxxxxxx_X', 'Google API key (R3 fix, 35 chars after AIza)'],
       // Stripe / SendGrid live-key shapes — split via concat so GitHub
       // secret-scanning push protection doesn't false-positive on test fixtures.
       ['sk_li' + 've_51ABCxxxxxxxxxxxxxxxxxxxx', 'Stripe live (R3 fix)'],
