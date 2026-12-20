@@ -427,10 +427,10 @@ export function UnifiedSidebar({
             <div className="conversation-rail-list">
               <NavLink
                 to="/bots?view=team"
-                aria-label="我的 Steward"
+                aria-label="我的 Stewards"
                 className="product-nav-section block"
               >
-                DOTS
+                STEWARDS
               </NavLink>
               {profiles
                 .filter(
