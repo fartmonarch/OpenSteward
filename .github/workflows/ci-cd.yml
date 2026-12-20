@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -114,7 +115,15 @@ jobs:
             fi
             pm2 save
 
-            sleep 3
-            curl -sf http://127.0.0.1:3000/api/health
-            echo ""
-            echo "Deploy succeeded."
+            for i in $(seq 1 15); do
+              if curl -sf http://127.0.0.1:3000/api/health; then
+                echo ""
+                echo "Deploy succeeded."
+                exit 0
+              fi
+              echo "Waiting for OpenSteward health check ($i/15)..."
+              sleep 2
+            done
+            echo "Health check failed after 30s."
+            pm2 logs opensteward --lines 30 --nostream || true
+            exit 1
