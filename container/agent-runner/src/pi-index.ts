@@ -420,6 +420,27 @@ async function runTurn(
     latestIpcDeliveryId(initialMessages) || input.turnId || generateTurnId();
   ctx.currentInputTurnId = activeInputTurnId;
   let firstWakeAcknowledgementStarted = false;
+  // Honor close/interrupt sentinels that arrived while loading memory/MCP
+  // context so an early stop never starts a model request at all.
+  if (consumeSentinel(CLOSE_SENTINEL) || consumeSentinel(DRAIN_SENTINEL)) {
+    return {
+      closed: true,
+      interrupted: false,
+      pending: [],
+    };
+  }
+  if (consumeSentinel(INTERRUPT_SENTINEL)) {
+    const cancelled = tracker.cancelCurrentTurn();
+    const cancelledIpcReceipts = cancelled
+      .map((message) => message.receipt)
+      .filter((receipt): receipt is IpcDeliveryReceipt => !!receipt);
+    return {
+      closed: false,
+      interrupted: true,
+      pending: tracker.unacknowledgedMessages,
+      ...(cancelledIpcReceipts.length > 0 ? { cancelledIpcReceipts } : {}),
+    };
+  }
   const result = await runPiQueryAttempt({
     runtime,
     sessionOptions: {
