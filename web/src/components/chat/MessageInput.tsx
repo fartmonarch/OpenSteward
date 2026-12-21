@@ -144,6 +144,7 @@ export function MessageInput({
   const [editingFollowUpId, setEditingFollowUpId] = useState<string | null>(
     null,
   );
+  const [isComposerFocused, setIsComposerFocused] = useState(false);
   const [editingFollowUpContent, setEditingFollowUpContent] = useState('');
   const [savingFollowUpId, setSavingFollowUpId] = useState<string | null>(null);
   const editingFollowUpInitialContentRef = useRef('');
@@ -1195,13 +1196,21 @@ export function MessageInput({
               草稿无法可靠保存，已发送的旧草稿可能重新出现；请核对后再发送。
             </p>
           )}
-          <div className="px-4 pt-3 pb-1">
+          <div className="relative px-4 pt-3 pb-1">
+            {isComposerFocused && !content && !disabled && (
+              <span
+                aria-hidden="true"
+                className="composer-caret pointer-events-none absolute left-4 top-[15px] h-[22px] w-[1.5px] rounded-full bg-foreground"
+              />
+            )}
             <textarea
               ref={textareaRef}
               value={content}
               onChange={(e) => {
                 setContent(e.target.value);
               }}
+              onFocus={() => setIsComposerFocused(true)}
+              onBlur={() => setIsComposerFocused(false)}
               onKeyDown={handleKeyDown}
               onCompositionStart={() => {
                 composingRef.current = true;
@@ -1213,7 +1222,11 @@ export function MessageInput({
               onPaste={handlePaste}
               placeholder="输入消息..."
               disabled={disabled}
-              className="w-full text-base leading-6 resize-none focus:outline-none placeholder:text-muted-foreground disabled:opacity-50 disabled:cursor-not-allowed bg-transparent"
+              className={`w-full text-base leading-6 resize-none focus:outline-none focus-visible:outline-none placeholder:text-muted-foreground disabled:opacity-50 disabled:cursor-not-allowed bg-transparent ${
+                isComposerFocused && !content && !disabled
+                  ? 'caret-transparent'
+                  : 'caret-foreground'
+              }`}
               rows={1}
               style={{ minHeight: '28px', maxHeight: '144px' }}
             />

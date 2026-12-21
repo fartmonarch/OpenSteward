@@ -261,7 +261,7 @@ body {
   padding: 16px;
 }
 .chief-input-surface:focus-within {
-  border-color: var(--ring);
+  border-color: var(--border-default);
 }
 .chief-input-surface textarea {
   width: 100%;
@@ -269,6 +269,7 @@ body {
   background: transparent;
   resize: none;
   outline: none;
+  caret-color: var(--foreground);
   font-size: 15px;
   line-height: 1.6;
 }
@@ -1288,7 +1289,50 @@ body {
 }
 .conversation-dock [data-input-surface]:focus-within,
 .group-composer:focus-within {
-  border-color: var(--accent);
+  border-color: var(--border);
+}
+.conversation-dock [data-input-surface] textarea:focus,
+.conversation-dock [data-input-surface] textarea:focus-visible,
+.group-composer textarea:focus,
+.group-composer textarea:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Center composer vertically and horizontally before the first message. */
+.conversation-canvas:not([data-keyboard-visible='true']):has(
+    [data-hc-empty-state]
+  )
+  .conversation-dock {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+.conversation-canvas:not([data-keyboard-visible='true']):has(
+    [data-hc-empty-state]
+  )
+  .conversation-greeting {
+  align-items: flex-end;
+  padding-bottom: calc(50vh + var(--composer-height) / 2 - 48px);
+}
+
+@keyframes composer-caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+.composer-caret {
+  animation: composer-caret-blink 1s steps(1, end) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .composer-caret {
+    animation: none;
+  }
 }
 
 /* Authentication is part of the product, using the same tokens in both themes. */
