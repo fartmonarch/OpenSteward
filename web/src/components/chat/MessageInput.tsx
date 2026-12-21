@@ -1119,35 +1119,6 @@ export function MessageInput({
             </div>
           )}
 
-          {/* Action row — shown when attach is toggled */}
-          {showActions && groupJid && (
-            <div className="flex flex-wrap items-center gap-2 px-3 pt-2.5 pb-1.5 border-b border-border">
-              <button
-                onClick={() => imageInputRef.current?.click()}
-                className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-900/40 rounded-lg transition-colors cursor-pointer"
-              >
-                <ImageIcon className="w-3.5 h-3.5" />
-                添加图片
-              </button>
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploading}
-                className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-primary bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors cursor-pointer disabled:opacity-40"
-              >
-                <FileUp className="w-3.5 h-3.5" />
-                上传文件
-              </button>
-              <button
-                onClick={() => folderInputRef.current?.click()}
-                disabled={uploading}
-                className="hidden lg:flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-foreground/70 bg-muted hover:bg-muted/80 rounded-lg transition-colors cursor-pointer disabled:opacity-40"
-              >
-                <FolderUp className="w-3.5 h-3.5" />
-                上传文件夹
-              </button>
-            </div>
-          )}
-
           {/* Textarea */}
           {restoredDraft && !pendingSubmission && (
             <div
@@ -1235,7 +1206,7 @@ export function MessageInput({
           {/* Bottom action bar */}
           <div className="flex items-center px-2 pb-2.5">
             {/* Left: action icons */}
-            <div className="flex items-center gap-0.5">
+            <div className="flex flex-wrap items-center gap-1">
               {groupJid && (
                 <button
                   type="button"
@@ -1274,6 +1245,36 @@ export function MessageInput({
                 >
                   <TerminalSquare className="w-4.5 h-4.5" />
                 </button>
+              )}
+              {showActions && groupJid && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => imageInputRef.current?.click()}
+                    className="flex h-11 shrink-0 items-center gap-1.5 px-2.5 text-xs font-medium text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-900/40 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <ImageIcon className="w-3.5 h-3.5" />
+                    添加图片
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploading}
+                    className="flex h-11 shrink-0 items-center gap-1.5 px-2.5 text-xs font-medium text-primary bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-40"
+                  >
+                    <FileUp className="w-3.5 h-3.5" />
+                    上传文件
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => folderInputRef.current?.click()}
+                    disabled={uploading}
+                    className="hidden lg:flex h-11 shrink-0 items-center gap-1.5 px-2.5 text-xs font-medium text-foreground/70 bg-muted hover:bg-muted/80 rounded-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-40"
+                  >
+                    <FolderUp className="w-3.5 h-3.5" />
+                    上传文件夹
+                  </button>
+                </>
               )}
             </div>
 
