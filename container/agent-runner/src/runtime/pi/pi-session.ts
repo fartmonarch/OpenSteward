@@ -3,6 +3,7 @@ import type {
   AgentSessionEvent,
 } from '@earendil-works/pi-coding-agent';
 import { randomUUID } from 'node:crypto';
+import fs from 'node:fs';
 import type {
   AgentRuntime,
   RuntimeEvent,
@@ -257,6 +258,41 @@ export class PiRuntimeSession implements RuntimeSession {
 
   async compact(instructions?: string): Promise<void> {
     await this.session.compact(instructions);
+  }
+
+  snapshotLeaf(): string | null {
+    return this.session.sessionManager.getLeafId();
+  }
+
+  rollbackToLeaf(leafId: string | null): void {
+    const manager = this.session.sessionManager;
+    if (manager.getLeafId() === leafId) return;
+    if (leafId === null) {
+      manager.resetLeaf();
+    } else {
+      manager.branch(leafId);
+    }
+    const context = manager.buildSessionContext();
+    this.session.agent.state.messages = context.messages;
+
+    // Pi's append-only SessionManager reopens from the tail entry of the jsonl
+    // file on the next turn. Truncate the file atomically to the header plus
+    // the kept branch prefix so a cancelled turn cannot ghost back after reload.
+    const sessionFile = manager.getSessionFile();
+    if (!sessionFile) return;
+    const header = manager.getHeader();
+    const branchEntries = leafId === null ? [] : manager.getBranch(leafId);
+    const lines = [
+      ...(header ? [JSON.stringify(header)] : []),
+      ...branchEntries.map((entry) => JSON.stringify(entry)),
+    ];
+    const tmpFile = `${sessionFile}.rollback-${process.pid}-${Date.now()}.tmp`;
+    fs.writeFileSync(
+      tmpFile,
+      lines.length > 0 ? `${lines.join('\n')}\n` : '',
+      'utf8',
+    );
+    fs.renameSync(tmpFile, sessionFile);
   }
 
   dispose(): void {

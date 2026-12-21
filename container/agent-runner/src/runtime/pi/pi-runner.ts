@@ -294,18 +294,27 @@ export async function runPiQueryAttempt(
   const resultState: { result?: RuntimeResult; fatalError?: string } = {};
   let closedDuringQuery = false;
   let interruptedDuringQuery = false;
+  let emittedVisibleText = false;
   let cancelledIpcReceipts: IpcDeliveryReceipt[] = [];
   let completionPublished = false;
   let promptError: unknown;
+  const leafBeforePrompt = session.snapshotLeaf?.();
 
-  const unsubscribe = session.subscribe((event) =>
+  const unsubscribe = session.subscribe((event) => {
+    if (
+      !(interruptedDuringQuery || closedDuringQuery) &&
+      event.type === 'text_delta' &&
+      event.delta.length > 0
+    ) {
+      emittedVisibleText = true;
+    }
     emitRuntimeEvent(
       event,
       options,
       resultState,
       () => interruptedDuringQuery || closedDuringQuery,
-    ),
-  );
+    );
+  });
 
   const publishResult = (result: RuntimeResult): void => {
     if (completionPublished) return;
@@ -394,6 +403,22 @@ export async function runPiQueryAttempt(
       await new Promise((resolve) => setTimeout(resolve, 25));
     }
     await promptPromise.catch(() => undefined);
+    // If the turn was interrupted before any visible text reached the host,
+    // rewind the session leaf so the cancelled user/aborted-assistant entries
+    // do not pollute future model context.
+    if (
+      interruptedDuringQuery &&
+      !emittedVisibleText &&
+      leafBeforePrompt !== undefined
+    ) {
+      try {
+        session.rollbackToLeaf?.(leafBeforePrompt);
+      } catch (err) {
+        options.log(
+          `Failed to roll back cancelled Pi turn: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+    }
     if (promptError && !interruptedDuringQuery && !closedDuringQuery) {
       throw promptError;
     }

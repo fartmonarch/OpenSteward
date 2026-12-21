@@ -160,6 +160,15 @@ export interface RuntimeSession {
   followUp(input: RuntimeInput): Promise<void>;
   abort(): Promise<void>;
   compact(instructions?: string): Promise<void>;
+  /**
+   * Snapshot the current persisted session leaf before sending a turn so a
+   * cancelled turn with zero visible output can rewind the session history.
+   */
+  snapshotLeaf?(): string | null;
+  /**
+   * Roll the in-memory and persisted session history back to a previous leaf.
+   */
+  rollbackToLeaf?(leafId: string | null): void;
   subscribe(listener: RuntimeEventListener): () => void;
   dispose(): void;
 }
