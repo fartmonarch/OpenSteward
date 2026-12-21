@@ -364,3 +364,33 @@ export async function runPiQueryAttempt(
     durableInputTurnCompleted: completionPublished && !interruptedDuringQuery,
   };
 }
+
+/**
+ * Build the host-facing interrupted status frame emitted after a Pi turn is
+ * aborted so the host can finalize partial output and advance steer queues
+ * immediately instead of waiting for STALLED_QUERY_PROGRESS_MS.
+ */
+export function buildPiInterruptedOutput(params: {
+  queryRunId?: string;
+  turnId?: string;
+  sessionId?: string;
+  cancelledIpcReceipts?: IpcDeliveryReceipt[];
+}): ContainerOutput {
+  return {
+    status: 'stream',
+    result: null,
+    streamEvent: {
+      eventType: 'status',
+      statusText: 'interrupted',
+      queryRunId: params.queryRunId,
+      turnId: params.turnId,
+      sessionId: params.sessionId,
+    },
+    newSessionId: params.sessionId,
+    turnId: params.turnId,
+    sessionId: params.sessionId,
+    ...(params.cancelledIpcReceipts?.length
+      ? { ipcReceipts: params.cancelledIpcReceipts }
+      : {}),
+  };
+}

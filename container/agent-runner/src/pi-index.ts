@@ -20,6 +20,7 @@ import {
   latestIpcInputMessage,
   orderIpcInputMessages,
   parseIpcReceipt,
+  type IpcDeliveryReceipt,
   type IpcInputMessage,
 } from './ipc-delivery.js';
 import {
@@ -41,7 +42,10 @@ import {
   loadDirectManagedMcpTools,
   loadExternalMcpTools,
 } from './runtime/pi/external-mcp.js';
-import { runPiQueryAttempt } from './runtime/pi/pi-runner.js';
+import {
+  buildPiInterruptedOutput,
+  runPiQueryAttempt,
+} from './runtime/pi/pi-runner.js';
 
 const WORKSPACE_GROUP =
   process.env.MINICLAW_WORKSPACE_GROUP || '/workspace/group';
@@ -341,6 +345,7 @@ async function runTurn(
   closed: boolean;
   interrupted: boolean;
   pending: IpcInputMessage[];
+  cancelledIpcReceipts?: IpcDeliveryReceipt[];
 }> {
   const [memory, owner, privateRecall] = await Promise.all([
     loadWorkspaceMemoryTurnContext(prompt, (query) =>
@@ -509,6 +514,9 @@ async function runTurn(
     closed: result.closedDuringQuery,
     interrupted: result.interruptedDuringQuery,
     pending: result.pipedMessagesDuringQuery,
+    ...(result.cancelledIpcReceipts?.length
+      ? { cancelledIpcReceipts: result.cancelledIpcReceipts }
+      : {}),
   };
 }
 
@@ -597,6 +605,16 @@ async function main(): Promise<void> {
         return;
       }
       if (result.interrupted) {
+        consumeSentinel(INTERRUPT_SENTINEL);
+        consumeSentinel(DRAIN_SENTINEL);
+        writeOutput(
+          buildPiInterruptedOutput({
+            queryRunId: input.queryRunId,
+            turnId: input.turnId,
+            sessionId: latestSessionId,
+            cancelledIpcReceipts: result.cancelledIpcReceipts,
+          }),
+        );
         log('Pi turn interrupted; waiting for the next input');
       }
       const next = await waitForNextInput();
