@@ -29,8 +29,17 @@ if (typeof window !== 'undefined') {
   void cleanupLegacyPwaArtifacts();
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+async function bootstrap() {
+  if (import.meta.env.VITE_DEMO_MODE === 'true') {
+    const { installDemoRuntime } = await import('./demo/installDemoRuntime');
+    installDemoRuntime();
+  }
+
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+
+void bootstrap();
