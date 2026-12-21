@@ -69,13 +69,32 @@ function toRuntimeInput(
   };
 }
 
+function decorateStreamEvent(
+  event: StreamEvent,
+  containerInput: ContainerInput,
+): StreamEvent {
+  return {
+    ...event,
+    ...(containerInput.queryRunId !== undefined
+      ? { queryRunId: containerInput.queryRunId }
+      : {}),
+    ...(containerInput.turnId !== undefined
+      ? { turnId: containerInput.turnId }
+      : {}),
+    ...(event.sessionId !== undefined || containerInput.sessionId !== undefined
+      ? { sessionId: event.sessionId ?? containerInput.sessionId }
+      : {}),
+  };
+}
+
 export function toStreamEvent(
   event: RuntimeEvent,
   containerInput: ContainerInput,
 ): StreamEvent | undefined {
+  let raw: StreamEvent | undefined;
   switch (event.type) {
     case 'model_observation':
-      return {
+      raw = {
         eventType: 'raw_sdk_event',
         agentScope: 'system',
         displayLevel: 'debug',
@@ -87,24 +106,27 @@ export function toStreamEvent(
           state: event.state,
         },
       };
+      break;
     case 'text_delta':
-      return {
+      raw = {
         eventType: 'text_delta',
         agentScope: 'main',
         displayLevel: 'primary',
         text: event.delta,
         sessionId: event.sessionId,
       };
+      break;
     case 'thinking_delta':
-      return {
+      raw = {
         eventType: 'thinking_delta',
         agentScope: 'main',
         displayLevel: 'detail',
         text: event.delta,
         sessionId: event.sessionId,
       };
+      break;
     case 'tool_start':
-      return {
+      raw = {
         eventType: 'tool_use_start',
         agentScope: event.toolName.startsWith('mcp__') ? 'main' : 'main',
         displayLevel: 'detail',
@@ -116,8 +138,9 @@ export function toStreamEvent(
             : undefined,
         sessionId: event.sessionId,
       };
+      break;
     case 'tool_update':
-      return {
+      raw = {
         eventType: 'tool_progress',
         agentScope: 'main',
         displayLevel: 'detail',
@@ -127,8 +150,9 @@ export function toStreamEvent(
           event.result === undefined ? undefined : stringify(event.result),
         sessionId: event.sessionId,
       };
+      break;
     case 'tool_end':
-      return {
+      raw = {
         eventType: 'tool_use_end',
         agentScope: 'main',
         displayLevel: 'detail',
@@ -139,8 +163,9 @@ export function toStreamEvent(
           event.result === undefined ? undefined : stringify(event.result),
         sessionId: event.sessionId,
       };
+      break;
     case 'usage':
-      return {
+      raw = {
         eventType: 'usage',
         agentScope: 'main',
         displayLevel: 'detail',
@@ -156,16 +181,18 @@ export function toStreamEvent(
         },
         sessionId: event.sessionId,
       };
+      break;
     case 'status':
-      return {
+      raw = {
         eventType: 'status',
         agentScope: 'system',
         displayLevel: 'detail',
         statusText: event.statusText,
         sessionId: event.sessionId,
       };
+      break;
     case 'compaction_start':
-      return {
+      raw = {
         eventType: 'compact_boundary',
         agentScope: 'system',
         displayLevel: 'detail',
@@ -173,8 +200,9 @@ export function toStreamEvent(
         detail: event.reason,
         sessionId: event.sessionId,
       };
+      break;
     case 'compaction_end':
-      return {
+      raw = {
         eventType: 'compact_boundary',
         agentScope: 'system',
         displayLevel: 'detail',
@@ -182,8 +210,9 @@ export function toStreamEvent(
         detail: event.error || event.reason,
         sessionId: event.sessionId,
       };
+      break;
     case 'subagent':
-      return {
+      raw = {
         eventType: 'task_progress',
         agentScope: 'subagent',
         displayLevel: 'detail',
@@ -196,32 +225,38 @@ export function toStreamEvent(
             : undefined,
         sessionId: event.sessionId,
       };
+      break;
     case 'session':
-      return {
+      raw = {
         eventType: 'status',
         agentScope: 'system',
         displayLevel: 'debug',
         statusText: `session:${event.sessionId}`,
         sessionId: event.sessionId,
       };
+      break;
     case 'error':
-      return {
+      raw = {
         eventType: 'status',
         agentScope: 'system',
         displayLevel: 'detail',
         statusText: event.error,
         sessionId: event.sessionId,
       };
+      break;
     case 'result':
       return undefined;
   }
+  return decorateStreamEvent(raw, containerInput);
 }
 
 function emitRuntimeEvent(
   event: RuntimeEvent,
   options: PiQueryRunOptions,
   resultState: { result?: RuntimeResult; fatalError?: string },
+  isStopped: () => boolean,
 ): void {
+  if (isStopped()) return;
   if (event.type === 'result') {
     resultState.result = event.result;
     return;
@@ -231,7 +266,17 @@ function emitRuntimeEvent(
   }
   const streamEvent = toStreamEvent(event, options.containerInput);
   if (streamEvent) {
-    options.emit({ status: 'stream', result: null, streamEvent });
+    options.emit({
+      status: 'stream',
+      result: null,
+      streamEvent,
+      ...(options.containerInput.turnId !== undefined
+        ? { turnId: options.containerInput.turnId }
+        : {}),
+      ...(streamEvent.sessionId !== undefined
+        ? { sessionId: streamEvent.sessionId }
+        : {}),
+    });
   }
 }
 
@@ -254,7 +299,12 @@ export async function runPiQueryAttempt(
   let promptError: unknown;
 
   const unsubscribe = session.subscribe((event) =>
-    emitRuntimeEvent(event, options, resultState),
+    emitRuntimeEvent(
+      event,
+      options,
+      resultState,
+      () => interruptedDuringQuery || closedDuringQuery,
+    ),
   );
 
   const publishResult = (result: RuntimeResult): void => {
