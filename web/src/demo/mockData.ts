@@ -288,7 +288,7 @@ export const DEMO_MESSAGES: Record<string, Message[]> = {
       sender_name: DEMO_USER.display_name,
       content: '帮我梳理一下 OpenSteward 目前的核心架构和已经落地的工程亮点，准备给面试官展示。',
       timestamp: iso(12),
-      is_from_me: true,
+      is_from_me: false,
     },
     {
       id: 'msg-home-2',
@@ -312,7 +312,7 @@ export const DEMO_MESSAGES: Record<string, Message[]> = {
 
 > 当前你访问的是 **静态演示版**，可以直接在下方输入框发消息体验实时流式回复，也可以切换左侧菜单浏览团队、群聊、记忆、目标、任务、能力库与用量分析。`,
       timestamp: iso(6),
-      is_from_me: false,
+      is_from_me: true,
       source_kind: 'sdk_final',
       finalization_reason: 'completed',
     },
@@ -325,7 +325,7 @@ export const DEMO_MESSAGES: Record<string, Message[]> = {
       sender_name: DEMO_USER.display_name,
       content: 'Windows 下 plugin-importer 的 renameSync 偶尔报 EPERM，怎么修最稳？',
       timestamp: iso(48),
-      is_from_me: true,
+      is_from_me: false,
     },
     {
       id: 'msg-code-2',
@@ -349,7 +349,7 @@ for (let attempt = 0; attempt < 5; attempt++) {
 
 已配合 3 条单元测试覆盖：瞬时失败后成功、重试耗尽走拷贝兜底、非权限类错误直接抛出。`,
       timestamp: iso(42),
-      is_from_me: false,
+      is_from_me: true,
       source_kind: 'sdk_final',
       finalization_reason: 'completed',
     },
@@ -362,7 +362,7 @@ for (let attempt = 0; attempt < 5; attempt++) {
       sender_name: DEMO_USER.display_name,
       content: '整理一下双轨部署（私人真实版 + HR 静态演示版）的利弊。',
       timestamp: iso(136),
-      is_from_me: true,
+      is_from_me: false,
     },
     {
       id: 'msg-res-2',
@@ -371,10 +371,16 @@ for (let attempt = 0; attempt < 5; attempt++) {
       sender_name: '产品研究员',
       content: `已整理完成：
 
-- **私人真实版（腾讯云 2H4G + PM2 + Caddy）**：保留完整 SQLite、WebSocket 与真实模型调用，关闭免登录开关，仅自己使用。
-- **HR 静态演示版（Vercel 全球 CDN + 浏览器 Mock 拦截）**：复用 100% 原版 \`web/\` 前端，零后端成本、免登录秒开、支持无限并发体验。`,
+| 对比项 | 私人真实版（腾讯云） | 静态演示版（Vercel） |
+| --- | --- | --- |
+| 运行架构 | Node.js 24 + SQLite + PM2 + Caddy | 纯静态 ` + "`web/`" + ` + 浏览器 Mock 拦截 |
+| 登录安全 | 完整账号鉴权，关闭免登录 | 免登录秒开，无任何真实密钥 |
+| API 成本 | 真实调用大模型 | 零 API 消耗，支持无限并发 |
+| 适用场景 | 个人日常真实使用 | 简历展示 / HR 体验 |
+
+- **结论**：两条轨道完全隔离，既能保证个人数据与密钥安全，又能让面试官零门槛体验完整原版前端交互。`,
       timestamp: iso(130),
-      is_from_me: false,
+      is_from_me: true,
       source_kind: 'sdk_final',
       finalization_reason: 'completed',
     },
@@ -387,7 +393,7 @@ for (let attempt = 0; attempt < 5; attempt++) {
       sender_name: DEMO_USER.display_name,
       content: '帮我看一下最近一次部署流水线耗时和健康检查状态。',
       timestamp: iso(295),
-      is_from_me: true,
+      is_from_me: false,
     },
     {
       id: 'msg-ops-2',
@@ -396,11 +402,12 @@ for (let attempt = 0; attempt < 5; attempt++) {
       sender_name: '运维守卫者',
       content: `最近一次 GitHub Actions 流水线状态：**Success** ✅
 
-- 构建阶段（\`tsc\` + \`web\` + \`agent-runner\`）：约 1m40s
-- 增量 \`rsync -azc --delete\`：仅同步变化字节，排除 \`*.map\`
-- 健康检查重试（15 × 2s）：\`http://127.0.0.1:3000/api/status\` 返回 \`200 OK\``,
+- **构建阶段**（\`tsc\` + \`web\` + \`agent-runner\`）：约 \`1m40s\`
+- **增量传输**（\`rsync -azc --delete\`）：仅同步变化字节，排除 \`*.map\`
+- **健康检查重试**（15 × 2s）：\`http://127.0.0.1:3000/api/status\` 返回 \`200 OK\`
+- **并发保护**：启用 \`concurrency.cancel-in-progress: true\` 避免旧 Run 抢占覆盖`,
       timestamp: iso(290),
-      is_from_me: false,
+      is_from_me: true,
       source_kind: 'sdk_final',
       finalization_reason: 'completed',
     },

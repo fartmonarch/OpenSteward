@@ -152,7 +152,7 @@ function simulateStreamingReply(chatJid: string, userText: string) {
       sender_name: agentName,
       content: replyText,
       timestamp: new Date().toISOString(),
-      is_from_me: false,
+      is_from_me: true,
       source_kind: 'sdk_final',
       finalization_reason: 'completed',
     };
@@ -271,6 +271,28 @@ async function handleApi(url: URL, init?: RequestInit): Promise<Response> {
   if (path.startsWith('/api/agent-profiles/')) {
     const id = decodeURIComponent(path.split('/')[3] ?? '');
     const profile = profilesState.find((p) => p.id === id) ?? profilesState[0];
+    if (path.endsWith('/chat-entry')) {
+      const preferredJid = url.searchParams.get('workspace_jid') ?? '';
+      const entry =
+        (preferredJid && groupsState[preferredJid]
+          ? [preferredJid, groupsState[preferredJid]] as const
+          : undefined) ??
+        Object.entries(groupsState).find(
+          ([, g]) => g.agent_profile_id === profile.id,
+        ) ??
+        Object.entries(groupsState)[0];
+      return jsonResponse({
+        destination: entry
+          ? {
+              owner_user_id: DEMO_USER.id,
+              workspace_jid: entry[0],
+              folder: entry[1].folder,
+              profile_id: profile.id,
+              session_kind: 'workspace_main',
+            }
+          : null,
+      });
+    }
     if (path.endsWith('/versions')) {
       return jsonResponse({ versions: [] });
     }
@@ -309,7 +331,7 @@ async function handleApi(url: URL, init?: RequestInit): Promise<Response> {
         sender_name: DEMO_USER.display_name,
         content,
         timestamp: new Date().toISOString(),
-        is_from_me: true,
+        is_from_me: false,
       };
       messagesState[jid] = [...(messagesState[jid] ?? []), userMsg];
       simulateStreamingReply(jid, content);
@@ -326,7 +348,7 @@ async function handleApi(url: URL, init?: RequestInit): Promise<Response> {
       sender_name: DEMO_USER.display_name,
       content,
       timestamp: new Date().toISOString(),
-      is_from_me: true,
+      is_from_me: false,
     };
     messagesState[jid] = [...(messagesState[jid] ?? []), userMsg];
     simulateStreamingReply(jid, content);
