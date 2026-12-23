@@ -201,8 +201,8 @@ export const DEMO_GROUPS: Record<string, GroupInfo> = {
     can_modify: true,
     editable: true,
     deletable: false,
-    lastMessage: '已为你整理好 OpenSteward 三层架构总览与本次上线检查清单。',
-    lastMessageTime: iso(6),
+    lastMessage: '已整理双轨隔离上线清单：真实版与静态演示版互不干扰。',
+    lastMessageTime: iso(3),
     execution_mode: 'host',
     pinned_at: iso(60 * 24 * 2),
     activation_mode: 'always',
@@ -223,8 +223,8 @@ export const DEMO_GROUPS: Record<string, GroupInfo> = {
     can_modify: true,
     editable: true,
     deletable: true,
-    lastMessage: '已完成 plugin-importer Windows EPERM 重试补丁的回归核查。',
-    lastMessageTime: iso(42),
+    lastMessage: '测试假密钥已拆分为运行时拼接，42/42 用例全绿通过。',
+    lastMessageTime: iso(28),
     execution_mode: 'host',
     activation_mode: 'always',
     require_mention: false,
@@ -244,8 +244,8 @@ export const DEMO_GROUPS: Record<string, GroupInfo> = {
     can_modify: true,
     editable: true,
     deletable: true,
-    lastMessage: '对比表已更新：Pi Durable 与传统无状态循环在断连恢复上的差异。',
-    lastMessageTime: iso(130),
+    lastMessage: '已输出群聊防死循环四道护栏：协议分离、白名单、步数上限与挂起让槽。',
+    lastMessageTime: iso(110),
     execution_mode: 'host',
     activation_mode: 'always',
     require_mention: false,
@@ -265,8 +265,8 @@ export const DEMO_GROUPS: Record<string, GroupInfo> = {
     can_modify: true,
     editable: true,
     deletable: true,
-    lastMessage: '最近一次增量 rsync 部署耗时 4m18s，健康检查连续通过。',
-    lastMessageTime: iso(290),
+    lastMessage: '并发抢占保护与 15×2s 健康检查均已就绪，服务器数据目录受保护。',
+    lastMessageTime: iso(260),
     execution_mode: 'host',
     activation_mode: 'always',
     require_mention: false,
@@ -287,7 +287,7 @@ export const DEMO_MESSAGES: Record<string, Message[]> = {
       sender: DEMO_USER.id,
       sender_name: DEMO_USER.display_name,
       content: '帮我梳理一下 OpenSteward 目前的核心架构和已经落地的工程亮点，准备给面试官展示。',
-      timestamp: iso(12),
+      timestamp: iso(18),
       is_from_me: false,
     },
     {
@@ -311,7 +311,79 @@ export const DEMO_MESSAGES: Record<string, Message[]> = {
 | 部署流水线 | GitHub Actions 增量 \`rsync -azc\` | 跨境传输从 22m35s 降至 4m18s |
 
 > 当前你访问的是 **静态演示版**，可以直接在下方输入框发消息体验实时流式回复，也可以切换左侧菜单浏览团队、群聊、记忆、目标、任务、能力库与用量分析。`,
-      timestamp: iso(6),
+      timestamp: iso(15),
+      is_from_me: true,
+      source_kind: 'sdk_final',
+      finalization_reason: 'completed',
+    },
+    {
+      id: 'msg-home-3',
+      chat_jid: 'web:home',
+      sender: DEMO_USER.id,
+      sender_name: DEMO_USER.display_name,
+      content: '如果面试官追问：长任务流式断连后，怎么防止盲目重试导致重复写入？',
+      timestamp: iso(11),
+      is_from_me: false,
+    },
+    {
+      id: 'msg-home-4',
+      chat_jid: 'web:home',
+      sender: 'steward-main',
+      sender_name: '小管家',
+      content: `这个问题最核心的答案是：**把「流式传输完整性」和「工具副作用分级」拆成两层硬门禁**，而不是简单做全局自动重试。
+
+### 第一层：流式结束标志校验
+在模型输出层，只有收到完整的 SSE 结束标志（如 \`finish_reason\` / 终态帧）才允许推进 \`turn\` 状态；如果中途 TCP 断连或返回半截 JSON，本轮会被标记为 \`interrupted\` 或 \`delivery_uncertain\`，**绝不当作成功写入下一步**。
+
+### 第二层：工具调用按副作用四级恢复
+| 级别 | 典型操作 | 断连/超时后策略 |
+| --- | --- | --- |
+| 只读 | 读文件、查内存、检索记忆 | 安全自动重试 |
+| 幂等 | 按主键 upsert、覆盖生成清单 | 携带幂等键重试 |
+| 需回执写入 | 创建 Issue、发送外部消息 | 校验外部回执后再决定是否补发 |
+| 不确定态 | 超时无回执的外部写操作 | **一律冻结，挂起等待人工核对** |
+
+\`\`\`ts
+// 示意：恢复对账时不重放不确定态写入
+if (effect.status === 'uncertain') {
+  markPendingHumanReview(effect.id, 'timeout_without_receipt');
+  return 'paused_for_approval';
+}
+\`\`\`
+
+这样即使进程崩在调用外部 API 之后、收到回执之前，重启对账时也不会默默把消息或工单发两遍。`,
+      timestamp: iso(9),
+      is_from_me: true,
+      source_kind: 'sdk_final',
+      finalization_reason: 'completed',
+    },
+    {
+      id: 'msg-home-5',
+      chat_jid: 'web:home',
+      sender: DEMO_USER.id,
+      sender_name: DEMO_USER.display_name,
+      content: '明白，那现在双轨部署上线后的日常检查清单给我总结一下。',
+      timestamp: iso(5),
+      is_from_me: false,
+    },
+    {
+      id: 'msg-home-6',
+      chat_jid: 'web:home',
+      sender: 'steward-main',
+      sender_name: '小管家',
+      content: `已整理双轨隔离上线清单，真实版与静态演示版互不干扰：
+
+1. **私人真实版（\`steward.fartmonarch.xyz\`）**
+   - 腾讯云 2H4G + PM2 + Caddy 托管完整后端、SQLite 与 WebSocket。
+   - **安全红线**：公网严格关闭 \`MINICLAW_DEMO_OPEN=true\`，始终走 \`/login\` 完整鉴权。
+   - 每次 \`git push main\` 触发 GitHub Actions 增量 \`rsync -azc\`，只同步 \`dist/\` 产物，保留服务器 \`data/\`、\`.env\` 与 \`node_modules/\`。
+
+2. **静态演示版（\`steward-demo.fartmonarch.xyz\`）**
+   - Vercel 直接复用原版 \`web/\` 前端源码，注入 \`VITE_DEMO_MODE=true\`。
+   - 浏览器端拦截 \`/api/*\` 与 \`/ws\`，零后端费用、免登录秒开，适合放进简历给 HR 直接体验。
+
+> 建议每次大改动后各点开一次首页、\`/bots\`、一个 Steward 对话以及设置页做冒烟确认。`,
+      timestamp: iso(3),
       is_from_me: true,
       source_kind: 'sdk_final',
       finalization_reason: 'completed',
@@ -324,7 +396,7 @@ export const DEMO_MESSAGES: Record<string, Message[]> = {
       sender: DEMO_USER.id,
       sender_name: DEMO_USER.display_name,
       content: 'Windows 下 plugin-importer 的 renameSync 偶尔报 EPERM，怎么修最稳？',
-      timestamp: iso(48),
+      timestamp: iso(52),
       is_from_me: false,
     },
     {
@@ -332,7 +404,9 @@ export const DEMO_MESSAGES: Record<string, Message[]> = {
       chat_jid: 'web:code-review',
       sender: 'steward-code',
       sender_name: '代码审查官',
-      content: `这是 Windows NTFS 上杀毒软件 / 索引服务短暂持有新目录句柄的典型现象。推荐在 \`src/plugin-importer.ts\` 封装 \`renameDirectoryWithRetry()\`：
+      content: `这是 Windows NTFS 上杀毒软件 / 搜索索引服务短暂持有新创建目录句柄的典型竞态问题。在 Linux/macOS 上 \`rename\` 几乎是原子的，但在 Windows 上容易抛出 \`EPERM\` / \`EBUSY\` / \`EACCES\`。
+
+推荐在 \`src/plugin-importer.ts\` 封装 \`renameDirectoryWithRetry()\`：
 
 \`\`\`ts
 // 指数退避重试 EPERM / EBUSY / EACCES，最终用 cpSync + rmSync 兜底
@@ -345,10 +419,49 @@ for (let attempt = 0; attempt < 5; attempt++) {
     sleepSync(80 * 2 ** attempt);
   }
 }
+fs.cpSync(src, dest, { recursive: true });
+fs.rmSync(src, { recursive: true, force: true });
 \`\`\`
 
-已配合 3 条单元测试覆盖：瞬时失败后成功、重试耗尽走拷贝兜底、非权限类错误直接抛出。`,
-      timestamp: iso(42),
+### 必须补齐的 3 条单测
+- 模拟前 2 次抛 \`EPERM\`、第 3 次成功 → 验证无报错且目录就位。
+- 模拟 5 次全部抛 \`EBUSY\` → 验证自动降级到 \`cpSync + rmSync\` 兜底。
+- 模拟抛 \`ENOENT\` 等非权限类错误 → 验证**不吞异常、立刻向上抛出**。`,
+      timestamp: iso(48),
+      is_from_me: true,
+      source_kind: 'sdk_final',
+      finalization_reason: 'completed',
+    },
+    {
+      id: 'msg-code-3',
+      chat_jid: 'web:code-review',
+      sender: DEMO_USER.id,
+      sender_name: DEMO_USER.display_name,
+      content: '另外 GitHub Secret Scanning 报了两个测试文件里的密钥告警，帮我看看怎么处理？',
+      timestamp: iso(34),
+      is_from_me: false,
+    },
+    {
+      id: 'msg-code-4',
+      chat_jid: 'web:code-review',
+      sender: 'steward-code',
+      sender_name: '代码审查官',
+      content: `核查后确认属于**误报**：告警位置在 \`tests/agent-runner-utils-redact.test.ts\` 第 77–78 行，里面是专门用来测试日志脱敏函数的 AWS/Google 假密钥样本。
+
+### 推荐改动（最小侵入）
+把连续字面量拆分成运行时拼接，既保留 100% 相同的脱敏断言语义，又避免静态扫描器误判：
+
+\`\`\`ts
+// 拆分前：静态扫描直接命中规则
+// const fakeAws = 'ASIAIOSFODNN7EXAMPLE';
+
+// 拆分后：运行时仍是完全相同的字符串
+const fakeAws = 'ASIA' + 'IOSFODNN7EXAMPLE';
+const fakeGoogle = 'AIza' + 'SyD9HPxxxxxxxxxxxxxxxxxxxxxxxxxxxx';
+\`\`\`
+
+测试假密钥已拆分为运行时拼接，**42/42 用例全绿通过**；历史告警在 GitHub Security 页面标记为 \`Used in tests\` 即可。`,
+      timestamp: iso(28),
       is_from_me: true,
       source_kind: 'sdk_final',
       finalization_reason: 'completed',
@@ -361,7 +474,7 @@ for (let attempt = 0; attempt < 5; attempt++) {
       sender: DEMO_USER.id,
       sender_name: DEMO_USER.display_name,
       content: '整理一下双轨部署（私人真实版 + HR 静态演示版）的利弊。',
-      timestamp: iso(136),
+      timestamp: iso(138),
       is_from_me: false,
     },
     {
@@ -373,13 +486,42 @@ for (let attempt = 0; attempt < 5; attempt++) {
 
 | 对比项 | 私人真实版（腾讯云） | 静态演示版（Vercel） |
 | --- | --- | --- |
-| 运行架构 | Node.js 24 + SQLite + PM2 + Caddy | 纯静态 ` + "`web/`" + ` + 浏览器 Mock 拦截 |
+| 运行架构 | Node.js 24 + SQLite + PM2 + Caddy | 纯静态 \`web/\` + 浏览器 Mock 拦截 |
 | 登录安全 | 完整账号鉴权，关闭免登录 | 免登录秒开，无任何真实密钥 |
 | API 成本 | 真实调用大模型 | 零 API 消耗，支持无限并发 |
+| 维护成本 | 一套后端，按 push 增量部署 | **零重复 UI**，复用同一份 \`web/\` |
 | 适用场景 | 个人日常真实使用 | 简历展示 / HR 体验 |
 
 - **结论**：两条轨道完全隔离，既能保证个人数据与密钥安全，又能让面试官零门槛体验完整原版前端交互。`,
-      timestamp: iso(130),
+      timestamp: iso(132),
+      is_from_me: true,
+      source_kind: 'sdk_final',
+      finalization_reason: 'completed',
+    },
+    {
+      id: 'msg-res-3',
+      chat_jid: 'web:research',
+      sender: DEMO_USER.id,
+      sender_name: DEMO_USER.display_name,
+      content: '如果把多个 Steward 拉到一个群聊里协作，怎么防止自由发言陷入死循环？',
+      timestamp: iso(116),
+      is_from_me: false,
+    },
+    {
+      id: 'msg-res-4',
+      chat_jid: 'web:research',
+      sender: 'steward-research',
+      sender_name: '产品研究员',
+      content: `已输出群聊防死循环的四道护栏，对比了常见的「自由广播模式」：
+
+### 四道工程护栏
+1. **版本化结构协议分离**：把面向用户的自然语言正文与内部调度动作（\`delegate\` / \`reply\` / \`ask_approval\`）拆成独立字段，避免模型误把群友发言当成新指令。
+2. **异步委派工具白名单**：普通成员只允许返回结论或提交指定类型 handoff，禁止无限递归拉起子任务。
+3. **最大步数与预算硬约束**：每个协作目标绑定 \`budget_max_runs\`，触发上限立即收敛并交回人确认。
+4. **审批挂起让槽（Slot Yielding）**：当某位成员执行高风险工具需要等待人工审批时，自动挂起并让出发言槽位，**不阻塞群内其他成员并行推进**。
+
+> 一句话总结：从「谁想说谁说」收敛为「受控协议 + 有限状态机 + 可中断让槽」。`,
+      timestamp: iso(110),
       is_from_me: true,
       source_kind: 'sdk_final',
       finalization_reason: 'completed',
@@ -391,8 +533,8 @@ for (let attempt = 0; attempt < 5; attempt++) {
       chat_jid: 'web:ops',
       sender: DEMO_USER.id,
       sender_name: DEMO_USER.display_name,
-      content: '帮我看一下最近一次部署流水线耗时和健康检查状态。',
-      timestamp: iso(295),
+      content: '之前 GitHub Actions 部署腾讯云每次要二十多分钟，帮我复盘一下怎么优化的。',
+      timestamp: iso(298),
       is_from_me: false,
     },
     {
@@ -400,13 +542,53 @@ for (let attempt = 0; attempt < 5; attempt++) {
       chat_jid: 'web:ops',
       sender: 'steward-ops',
       sender_name: '运维守卫者',
-      content: `最近一次 GitHub Actions 流水线状态：**Success** ✅
+      content: `瓶颈定位很明确：跨境单流 \`appleboy/scp-action\` 每次都把约 **31 MB** 构建产物（含 \`*.map\`）整包重传，带宽被压到 ~10 KB/s。
 
-- **构建阶段**（\`tsc\` + \`web\` + \`agent-runner\`）：约 \`1m40s\`
-- **增量传输**（\`rsync -azc --delete\`）：仅同步变化字节，排除 \`*.map\`
-- **健康检查重试**（15 × 2s）：\`http://127.0.0.1:3000/api/status\` 返回 \`200 OK\`
-- **并发保护**：启用 \`concurrency.cancel-in-progress: true\` 避免旧 Run 抢占覆盖`,
-      timestamp: iso(290),
+### 优化前后对比
+| 指标 | 优化前（全量 SCP） | 优化后（增量 \`rsync -azc\`） |
+| --- | --- | --- |
+| 传输策略 | 每次整包压缩上传 | 按内容校验和增量同步差异字节 |
+| 源映射文件 | 包含全部 \`*.map\` | 排除 \`*.map\` 降低体积 |
+| 实际传输量 | ~24.3 MB | **约 1.6 MB（提速 14.5 倍）** |
+| 端到端耗时 | \`22m35s\` | **\`4m18s\`** |
+
+最近一次 CI/CD 流水线构建、同步与 PM2 重载均已全绿通过 ✅。`,
+      timestamp: iso(292),
+      is_from_me: true,
+      source_kind: 'sdk_final',
+      finalization_reason: 'completed',
+    },
+    {
+      id: 'msg-ops-3',
+      chat_jid: 'web:ops',
+      sender: DEMO_USER.id,
+      sender_name: DEMO_USER.display_name,
+      content: '那如果我连续 push 两次，会不会触发并发覆盖？健康检查怎么做的？',
+      timestamp: iso(266),
+      is_from_me: false,
+    },
+    {
+      id: 'msg-ops-4',
+      chat_jid: 'web:ops',
+      sender: 'steward-ops',
+      sender_name: '运维守卫者',
+      content: `这两块都已经加了兜底机制：
+
+### 1. 并发抢占保护
+在 \`.github/workflows/ci-cd.yml\` 配置了同分支互斥锁：
+\`\`\`yaml
+concurrency:
+  group: deploy-\${{ github.ref }}
+  cancel-in-progress: true
+\`\`\`
+新 push 会立即取消尚未完成的旧 Run，避免出现两个部署任务同时改写 \`web/dist\` 的竞态报错（之前 \`rsync exit code 23\` 就是这个原因）。
+
+### 2. 健康检查重试与数据保护
+- **健康检查**：PM2 reload 后执行 **15 × 2s** 重试探测 \`http://127.0.0.1:3000/api/status\`，消除 Node 冷启动期间的 \`curl exit 7\` 误报。
+- **服务器保护清单**：CI/CD **严禁覆盖** \`node_modules/\`、\`.env\` 和 \`data/\`（SQLite 数据库及用户文件）。
+
+并发抢占保护与 15×2s 健康检查均已就绪，服务器数据目录受保护。`,
+      timestamp: iso(260),
       is_from_me: true,
       source_kind: 'sdk_final',
       finalization_reason: 'completed',
