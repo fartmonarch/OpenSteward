@@ -723,29 +723,219 @@ async function handleApi(url: URL, init?: RequestInit): Promise<Response> {
   return jsonResponse({ success: true });
 }
 
-function mountDemoBadge() {
-  if (document.getElementById('opensteward-demo-badge')) return;
-  const badge = document.createElement('div');
-  badge.id = 'opensteward-demo-badge';
-  badge.textContent = '静态演示版 · 本地模拟数据';
-  Object.assign(badge.style, {
-    position: 'fixed',
-    right: '14px',
-    bottom: '14px',
-    zIndex: '9999',
-    padding: '5px 10px',
-    borderRadius: '999px',
-    fontSize: '11px',
-    fontWeight: '600',
-    letterSpacing: '0.02em',
-    color: '#1456f0',
-    background: 'rgba(255,255,255,0.92)',
-    border: '1px solid rgba(20,86,240,0.22)',
-    boxShadow: '0 4px 16px rgba(15,23,42,0.08)',
-    backdropFilter: 'blur(8px)',
-    pointerEvents: 'none',
+function injectDemoTopbarStyles() {
+  if (document.getElementById('opensteward-demo-styles')) return;
+  const style = document.createElement('style');
+  style.id = 'opensteward-demo-styles';
+  style.textContent = `
+    :root { --demo-bar-h: 34px; }
+    #root {
+      margin-top: var(--demo-bar-h);
+      height: calc(100dvh - var(--demo-bar-h)) !important;
+      overflow: hidden;
+    }
+    #opensteward-demo-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--demo-bar-h);
+      z-index: 9998;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: rgba(255, 255, 255, 0.94);
+      color: #475569;
+      border-bottom: 1px solid #e2e8f0;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      user-select: none;
+    }
+    html.dark #opensteward-demo-bar {
+      background: rgba(15, 23, 42, 0.94);
+      color: #cbd5e1;
+      border-bottom-color: #1e293b;
+    }
+    #opensteward-demo-bar .os-demo-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    #opensteward-demo-bar .os-demo-dot {
+      width: 7px; height: 7px; border-radius: 999px;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+      display: inline-block;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+    #opensteward-demo-bar .os-demo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    #opensteward-demo-bar .os-demo-btn:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: #0f172a;
+    }
+    html.dark #opensteward-demo-bar .os-demo-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+    }
+    #opensteward-demo-bar .os-demo-status {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      font-weight: 500;
+      color: #0f172a;
+    }
+    html.dark #opensteward-demo-bar .os-demo-status { color: #f1f5f9; }
+    @media (max-width: 640px) {
+      #opensteward-demo-bar .os-hide-sm { display: none; }
+      #opensteward-demo-bar { padding: 0 8px; font-size: 11px; }
+    }
+    #opensteward-arch-modal {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(4px);
+    }
+    #opensteward-arch-modal .os-modal-card {
+      width: 100%; max-width: 680px; max-height: 84vh; overflow-y: auto;
+      background: #ffffff; color: #0f172a;
+      border-radius: 14px; border: 1px solid #e2e8f0;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+      padding: 20px 24px;
+    }
+    html.dark #opensteward-arch-modal .os-modal-card {
+      background: #0f172a; color: #e2e8f0; border-color: #1e293b;
+    }
+    #opensteward-arch-modal h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+    #opensteward-arch-modal p { margin: 0 0 12px; font-size: 13px; color: #64748b; line-height: 1.55; }
+    html.dark #opensteward-arch-modal p { color: #94a3b8; }
+    #opensteward-arch-modal .os-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px; margin: 12px 0 16px;
+    }
+    #opensteward-arch-modal .os-box {
+      padding: 12px; border-radius: 10px;
+      background: #f8fafc; border: 1px solid #e2e8f0;
+      font-size: 12px; line-height: 1.5;
+    }
+    html.dark #opensteward-arch-modal .os-box {
+      background: #1e293b; border-color: #334155;
+    }
+    #opensteward-arch-modal .os-box strong { display: block; margin-bottom: 4px; font-size: 13px; }
+    #opensteward-arch-modal .os-close {
+      padding: 6px 12px; border-radius: 8px;
+      border: 1px solid #cbd5e1; background: transparent;
+      color: inherit; font-size: 12px; cursor: pointer;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+function openArchitectureModal() {
+  if (document.getElementById('opensteward-arch-modal')) return;
+  const overlay = document.createElement('div');
+  overlay.id = 'opensteward-arch-modal';
+  overlay.innerHTML = `
+    <div class="os-modal-card" role="dialog" aria-modal="true" aria-label="OpenSteward 架构与状态机">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+        <div>
+          <h3>OpenSteward · 架构与核心状态机</h3>
+          <p>当前为静态演示版（浏览器内存模拟，复用 100% 原版 web/ 前端）。生产版运行于腾讯云 2H4G（PM2 + Caddy + SQLite）。</p>
+        </div>
+        <button class="os-close" id="os-arch-close" type="button">关闭</button>
+      </div>
+      <div class="os-grid">
+        <div class="os-box">
+          <strong>1. 客户端层 (web/ + electron/)</strong>
+          React 19 + Tailwind v4 + shadcn/ui，桌面三栏工作台与移动端 PWA，通过 WebSocket 接收流式事件。
+        </div>
+        <div class="os-box">
+          <strong>2. 控制面层 (src/)</strong>
+          Node.js 24 + Hono + node:sqlite，负责鉴权、多 Steward 调度、Memory v2、任务调度与渠道可靠性对账。
+        </div>
+        <div class="os-box">
+          <strong>3. 执行面层 (agent-runner/)</strong>
+          独立进程运行 Pi / Claude Agent Runtime，按六层固定优先级装配 Skill 与 MCP。
+        </div>
+      </div>
+      <div class="os-box" style="margin-bottom:10px;">
+        <strong>核心状态机与防故障护栏</strong>
+        <ul style="margin:6px 0 0;padding-left:18px;">
+          <li><strong>长任务断连恢复</strong>：SSE 结束标志校验 → 工具按只读 / 幂等 / 需回执写入 / 不确定态四级恢复，超时无回执一律冻结待人工核对。</li>
+          <li><strong>多角色群聊编排</strong>：版本化结构协议分离正文与调度动作，限制异步委派白名单与步数上限，审批挂起自动让出发言槽位。</li>
+          <li><strong>记忆治理与隔离</strong>：事实/决策/经验/待办四类结构化建模，跨工作区授权绑定「条目 ID + 版本号」，修订即刻失效防污染。</li>
+        </ul>
+      </div>
+      <div class="os-box">
+        <strong>双轨部署与 CI/CD</strong>
+        生产版通过 GitHub Actions 增量 <code>rsync -azc</code> 部署至腾讯云（耗时 <code>22m35s → 4m18s</code>），演示版通过 Vercel 自动构建 <code>VITE_DEMO_MODE=true</code> 静态包。
+      </div>
+    </div>
+  `;
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay || (e.target as HTMLElement).id === 'os-arch-close') {
+      overlay.remove();
+    }
   });
-  document.body.appendChild(badge);
+  document.body.appendChild(overlay);
+}
+
+function mountDemoBadge() {
+  if (document.getElementById('opensteward-demo-bar')) return;
+  injectDemoTopbarStyles();
+
+  const bar = document.createElement('div');
+  bar.id = 'opensteward-demo-bar';
+
+  const isDark = document.documentElement.classList.contains('dark');
+  bar.innerHTML = `
+    <div class="os-demo-group">
+      <span class="os-demo-status"><span class="os-demo-dot"></span>静态演示版 · 本地模拟</span>
+      <button class="os-demo-btn os-hide-sm" type="button" id="os-demo-usage">用量 (38 次)</button>
+    </div>
+    <div class="os-demo-group">
+      <button class="os-demo-btn" type="button" id="os-demo-arch">架构与状态机</button>
+      <button class="os-demo-btn os-hide-sm" type="button" id="os-demo-theme">${isDark ? '浅色' : '深色'}</button>
+      <button class="os-demo-btn" type="button" id="os-demo-reset">重置演示</button>
+    </div>
+  `;
+
+  document.body.appendChild(bar);
+
+  bar.querySelector('#os-demo-usage')?.addEventListener('click', () => {
+    window.history.pushState({}, '', '/usage');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  bar.querySelector('#os-demo-arch')?.addEventListener('click', openArchitectureModal);
+  bar.querySelector('#os-demo-theme')?.addEventListener('click', (e) => {
+    const nextDark = !document.documentElement.classList.contains('dark');
+    document.documentElement.classList.toggle('dark', nextDark);
+    try {
+      localStorage.setItem('miniclaw-theme', nextDark ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
+    (e.currentTarget as HTMLButtonElement).textContent = nextDark ? '浅色' : '深色';
+  });
+  bar.querySelector('#os-demo-reset')?.addEventListener('click', () => {
+    window.location.href = '/';
+  });
 }
 
 export function installDemoRuntime() {
