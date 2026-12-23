@@ -562,11 +562,17 @@ export function UnifiedSidebar({
           <button
             type="button"
             onClick={onToggleCollapse}
-            className="product-nav-link"
+            className="product-nav-link group"
+            title={collapsed ? '展开侧栏' : '收起侧栏'}
             aria-label={collapsed ? '展开侧栏' : '收起侧栏'}
             aria-expanded={!collapsed}
           >
-            <PanelLeftClose />
+            <PanelLeftClose
+              className={cn(
+                'transition-transform duration-200 ease-out',
+                collapsed && 'rotate-180',
+              )}
+            />
             <span className="nav-label">收起侧栏</span>
           </button>
 

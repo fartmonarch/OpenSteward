@@ -416,10 +416,22 @@ async function handleApi(url: URL, init?: RequestInit): Promise<Response> {
       return jsonResponse({ versions: [] });
     }
     if (path.endsWith('/governance')) {
+      const boundWorkspaces = Object.entries(groupsState)
+        .filter(([, g]) => g.agent_profile_id === profile.id)
+        .map(([jid, g]) => ({
+          jid,
+          name: g.name,
+          folder: g.folder,
+          is_home: !!g.is_home,
+          execution_mode: g.execution_mode ?? 'host',
+          added_at: g.added_at,
+          runtime_sessions: [],
+        }));
       return jsonResponse({
-        profileId: profile.id,
-        bindings: [],
-        warnings: [],
+        profile,
+        workspaces: boundWorkspaces,
+        channel_mounts: [],
+        runtime_cleanup_pending: false,
       });
     }
     return jsonResponse({ profile });
@@ -628,7 +640,7 @@ async function handleApi(url: URL, init?: RequestInit): Promise<Response> {
     });
   }
   if (path === '/api/tasks/attention') {
-    return jsonResponse({ runs: [], total: 0 });
+    return jsonResponse({ items: [], runs: [], total: 0 });
   }
   if (path === '/api/goals/availability') {
     return jsonResponse({ available: true });
