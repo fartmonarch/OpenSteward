@@ -245,17 +245,131 @@ async function handleApi(url: URL, init?: RequestInit): Promise<Response> {
     });
   }
   if (path === '/api/team-overview') {
+    const nowIso = new Date().toISOString();
     return jsonResponse({
+      goals: [
+        {
+          id: 'goal-arch-review',
+          objective: '完成 OpenSteward v1.0 核心运行时稳定性验证与双轨部署',
+          status: 'active',
+          updated_at: nowIso,
+          group_id: 'bg-arch-squad',
+          budget_used_runs: 6,
+          budget_max_runs: 20,
+          participants: [
+            {
+              profile_id: 'steward-main',
+              name: '小管家',
+              avatar_emoji: '🤖',
+              avatar_color: '#1456f0',
+              avatar_shape: 'rounded',
+              status: 'idle',
+              last_active: nowIso,
+            },
+            {
+              profile_id: 'steward-code',
+              name: '代码审查官',
+              avatar_emoji: '🛡️',
+              avatar_color: '#0f766e',
+              avatar_shape: 'rounded',
+              status: 'idle',
+              last_active: nowIso,
+            },
+            {
+              profile_id: 'steward-ops',
+              name: '运维守卫者',
+              avatar_emoji: '⚙️',
+              avatar_color: '#d97706',
+              avatar_shape: 'rounded',
+              status: 'idle',
+              last_active: nowIso,
+            },
+          ],
+        },
+      ],
+      groups: [
+        {
+          id: 'bg-arch-squad',
+          name: '核心架构评审群',
+          updated_at: nowIso,
+          active_tasks: 1,
+        },
+      ],
+      attention: [
+        {
+          key: 'demo-att-1',
+          bot: {
+            profile_id: 'steward-ops',
+            name: '运维守卫者',
+            avatar_emoji: '⚙️',
+            avatar_color: '#d97706',
+            avatar_shape: 'rounded',
+          },
+          kind: 'goal_review',
+          title: '静态演示环境已完成上线验收',
+          summary: '点击左侧任意 Steward 可直接体验完整原版对话与 Markdown 渲染。',
+          href: '/chat/home?bot=steward-main',
+        },
+      ],
       activity: {
-        'steward-main': { state: 'idle', unread: 0 },
-        'steward-code': { state: 'idle', unread: 0 },
-        'steward-research': { state: 'idle', unread: 0 },
-        'steward-ops': { state: 'idle', unread: 0 },
-      },
-      summary: {
-        activeStewards: profilesState.length,
-        runningTasks: 0,
-        pendingApprovals: 0,
+        'steward-main': {
+          bot: {
+            profile_id: 'steward-main',
+            name: '小管家',
+            avatar_emoji: '🤖',
+            avatar_color: '#1456f0',
+            avatar_shape: 'rounded',
+          },
+          status: 'idle',
+          task: '待命 · 可随时委派新目标',
+          last_active: nowIso,
+          bot_name: '小管家',
+          group_id: 'bg-arch-squad',
+          goal_id: 'goal-arch-review',
+        },
+        'steward-code': {
+          bot: {
+            profile_id: 'steward-code',
+            name: '代码审查官',
+            avatar_emoji: '🛡️',
+            avatar_color: '#0f766e',
+            avatar_shape: 'rounded',
+          },
+          status: 'idle',
+          task: '已完成 plugin-importer EPERM 重试补丁核查',
+          last_active: nowIso,
+          bot_name: '代码审查官',
+          group_id: 'bg-arch-squad',
+          goal_id: 'goal-arch-review',
+        },
+        'steward-research': {
+          bot: {
+            profile_id: 'steward-research',
+            name: '产品研究员',
+            avatar_emoji: '🧭',
+            avatar_color: '#7c3aed',
+            avatar_shape: 'rounded',
+          },
+          status: 'idle',
+          task: '已整理双轨部署方案对比表',
+          last_active: nowIso,
+          bot_name: '产品研究员',
+        },
+        'steward-ops': {
+          bot: {
+            profile_id: 'steward-ops',
+            name: '运维守卫者',
+            avatar_emoji: '⚙️',
+            avatar_color: '#d97706',
+            avatar_shape: 'rounded',
+          },
+          status: 'idle',
+          task: '最近一次增量 rsync 部署成功（4m18s）',
+          last_active: nowIso,
+          bot_name: '运维守卫者',
+          group_id: 'bg-arch-squad',
+          goal_id: 'goal-arch-review',
+        },
       },
     });
   }
@@ -406,8 +520,21 @@ async function handleApi(url: URL, init?: RequestInit): Promise<Response> {
   }
   if (path === '/api/goals/team-options') {
     return jsonResponse({
-      profiles: profilesState.map((p) => ({ id: p.id, name: p.name })),
-      groups: DEMO_BOT_GROUPS.map((g) => ({ id: g.id, name: g.name })),
+      teams: [
+        {
+          group_id: 'bg-arch-squad',
+          name: '核心架构评审群',
+          workspace_jid: 'web:home',
+          chief_profile_id: 'steward-main',
+          runtime: 'node-durable',
+          bots: profilesState.map((p, i) => ({
+            member_id: `m-${i + 1}`,
+            profile_id: p.id,
+            name: p.name,
+            capabilities: ['chat', 'review', 'plan'],
+          })),
+        },
+      ],
     });
   }
   if (path === '/api/goals' || path === '/api/github-goals') {
