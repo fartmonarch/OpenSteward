@@ -284,15 +284,15 @@ export function CreateContainerDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && handleClose()}>
-      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col sm:max-w-xl">
-        <DialogHeader className="flex-shrink-0">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-5 p-6 sm:max-w-2xl">
+        <DialogHeader className="flex-shrink-0 pr-8">
           <DialogTitle>为智能体新建工作区</DialogTitle>
           <DialogDescription>
             选择智能体，并确认工作区的回复模式、运行位置和上下文。
           </DialogDescription>
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto -mx-1 px-1 py-0.5">
           <div>
             <label
               htmlFor="workspace-agent-profile"
@@ -699,7 +699,7 @@ export function CreateContainerDialog({
           )}
         </div>
 
-        <DialogFooter className="flex-shrink-0">
+        <DialogFooter className="flex-shrink-0 -mx-6 -mb-6 px-6 py-4">
           <Button
             type="button"
             variant="outline"
