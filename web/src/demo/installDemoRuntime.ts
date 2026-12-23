@@ -383,8 +383,8 @@ async function handleApi(url: URL, init?: RequestInit): Promise<Response> {
   if (path === '/api/agent-profiles') {
     return jsonResponse({
       profiles: profilesState,
-      modelConfigs: DEMO_MODEL_CONFIGS,
-      defaultModelConfigId: 'model-deepseek-chat',
+      model_configs: DEMO_MODEL_CONFIGS,
+      default_model_config_id: 'model-deepseek-chat',
     });
   }
   if (path.startsWith('/api/agent-profiles/')) {
@@ -394,7 +394,7 @@ async function handleApi(url: URL, init?: RequestInit): Promise<Response> {
       const preferredJid = url.searchParams.get('workspace_jid') ?? '';
       const entry =
         (preferredJid && groupsState[preferredJid]
-          ? [preferredJid, groupsState[preferredJid]] as const
+          ? ([preferredJid, groupsState[preferredJid]] as const)
           : undefined) ??
         Object.entries(groupsState).find(
           ([, g]) => g.agent_profile_id === profile.id,
@@ -412,10 +412,10 @@ async function handleApi(url: URL, init?: RequestInit): Promise<Response> {
           : null,
       });
     }
-    if (path.endsWith('/versions')) {
+    if (path.endsWith('/versions') || path.endsWith('/prompt-versions')) {
       return jsonResponse({ versions: [] });
     }
-    if (path.endsWith('/governance')) {
+    if (path.endsWith('/workspaces') || path.endsWith('/governance')) {
       const boundWorkspaces = Object.entries(groupsState)
         .filter(([, g]) => g.agent_profile_id === profile.id)
         .map(([jid, g]) => ({
@@ -432,6 +432,46 @@ async function handleApi(url: URL, init?: RequestInit): Promise<Response> {
         workspaces: boundWorkspaces,
         channel_mounts: [],
         runtime_cleanup_pending: false,
+      });
+    }
+    if (path.includes('capability')) {
+      const firstWs = Object.entries(groupsState).find(
+        ([, g]) => g.agent_profile_id === profile.id,
+      );
+      return jsonResponse({
+        workspace: firstWs
+          ? { jid: firstWs[0], name: firstWs[1].name, folder: firstWs[1].folder }
+          : null,
+        context: {
+          source: 'managed',
+          claudeMd: false,
+          rules: 0,
+          nativeConfig: { settingsFiles: [], entries: [] },
+        },
+        skills: {
+          mode: 'inherit',
+          host: { mode: 'inherit', ids: [] },
+          manifestHash: 'demo-skills-hash',
+          entries: skillsState.map((s) => ({
+            id: s.id,
+            source: 'project',
+            overrides: [],
+            available: true,
+          })),
+          conflicts: [],
+        },
+        mcp: {
+          mode: 'inherit',
+          manifestHash: 'demo-mcp-hash',
+          entries: mcpState.map((m) => ({
+            id: m.id,
+            source: m.source,
+            overrides: [],
+            available: true,
+          })),
+          conflicts: [],
+        },
+        notes: ['当前为静态演示模式，展示预置能力清单预览。'],
       });
     }
     return jsonResponse({ profile });
@@ -733,6 +773,9 @@ function injectDemoTopbarStyles() {
       margin-top: var(--demo-bar-h);
       height: calc(100dvh - var(--demo-bar-h)) !important;
       overflow: hidden;
+    }
+    .product-shell {
+      height: calc(100dvh - var(--demo-bar-h)) !important;
     }
     #opensteward-demo-bar {
       position: fixed;
