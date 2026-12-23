@@ -1,6 +1,8 @@
 import {
   DEMO_AGENT_PROFILES,
   DEMO_APPEARANCE,
+  DEMO_BOT_GROUP_MEMBERS,
+  DEMO_BOT_GROUP_MESSAGES,
   DEMO_BOT_GROUPS,
   DEMO_GROUPS,
   DEMO_MCP_SERVERS,
@@ -19,6 +21,9 @@ const openSockets = new Set<DemoWs>();
 
 const groupsState: Record<string, GroupInfo> = structuredClone(DEMO_GROUPS);
 const messagesState: Record<string, Message[]> = structuredClone(DEMO_MESSAGES);
+const botGroupsState = structuredClone(DEMO_BOT_GROUPS);
+const botGroupMembersState = structuredClone(DEMO_BOT_GROUP_MEMBERS);
+const botGroupMessagesState = structuredClone(DEMO_BOT_GROUP_MESSAGES);
 const tasksState = structuredClone(DEMO_TASKS);
 const skillsState = structuredClone(DEMO_SKILLS);
 const mcpState = structuredClone(DEMO_MCP_SERVERS);
@@ -500,7 +505,117 @@ async function handleApi(url: URL, init?: RequestInit): Promise<Response> {
     });
   }
   if (path === '/api/bot-groups') {
-    return jsonResponse({ groups: DEMO_BOT_GROUPS });
+    return jsonResponse({ groups: botGroupsState });
+  }
+  const bgMatch = path.match(/^\/api\/bot-groups\/([^/]+)$/);
+  if (bgMatch) {
+    const groupId = decodeURIComponent(bgMatch[1]);
+    const group =
+      botGroupsState.find((g) => g.id === groupId) ?? botGroupsState[0];
+    if (group) {
+      const members = botGroupMembersState[group.id] ?? [];
+      const membership =
+        members.find((m) => m.subject_id === DEMO_USER.id) ?? members[0];
+      const messages = botGroupMessagesState[group.id] ?? [];
+      return jsonResponse({
+        epoch: 'demo-epoch-1',
+        group,
+        membership,
+        revision: group.revision,
+        last_seq: group.last_seq,
+        messages,
+        has_more: false,
+        discussion: {
+          member_inbox_available: false,
+          settings: null,
+          run: null,
+          awaiting: [],
+          member_tasks: [],
+          work: [],
+        },
+        handoffs: [],
+        members,
+      });
+    }
+  }
+  const bgMsgMatch = path.match(/^\/api\/bot-groups\/([^/]+)\/messages$/);
+  if (bgMsgMatch && method === 'POST') {
+    const groupId = decodeURIComponent(bgMsgMatch[1]);
+    const group = botGroupsState.find((g) => g.id === groupId);
+    if (group) {
+      const content = String(body.content ?? '');
+      const seq = group.last_seq + 1;
+      const nowIso = new Date().toISOString();
+      const userMsg = {
+        id: `bgmsg-user-${Date.now()}`,
+        group_id: groupId,
+        seq,
+        kind: 'user_message',
+        message_type: 'conversation',
+        author_kind: 'user',
+        author_id: DEMO_USER.id,
+        author_name: DEMO_USER.display_name,
+        content,
+        mentions: [],
+        source: {},
+        created_at: nowIso,
+      };
+      group.last_seq = seq;
+      group.revision = seq;
+      group.message_count = seq;
+      group.updated_at = nowIso;
+      botGroupMessagesState[groupId] = [
+        ...(botGroupMessagesState[groupId] ?? []),
+        userMsg,
+      ];
+      broadcast({
+        type: 'bot_group_update',
+        groupId,
+        epoch: 'demo-epoch-1',
+        operation: 'post_message',
+      });
+      setTimeout(() => {
+        const replySeq = group.last_seq + 1;
+        const replyIso = new Date().toISOString();
+        const replyMsg = {
+          id: `bgmsg-bot-${Date.now()}`,
+          group_id: groupId,
+          seq: replySeq,
+          kind: 'user_message',
+          message_type: 'conversation',
+          author_kind: 'bot',
+          author_id: 'steward-main',
+          author_name: '小管家',
+          content: `收到你在群聊里的发言：「${content.slice(0, 60)}${content.length > 60 ? '…' : ''}」\n\n> 当前为 **静态演示模式**，群聊消息仅保存在浏览器内存中。在生产环境里，我会按版本化结构协议拆解任务并调度群内专职 Steward 协作推进。`,
+          mentions: [],
+          source: {},
+          created_at: replyIso,
+        };
+        group.last_seq = replySeq;
+        group.revision = replySeq;
+        group.message_count = replySeq;
+        group.updated_at = replyIso;
+        botGroupMessagesState[groupId] = [
+          ...(botGroupMessagesState[groupId] ?? []),
+          replyMsg,
+        ];
+        broadcast({
+          type: 'bot_group_update',
+          groupId,
+          epoch: 'demo-epoch-1',
+          operation: 'post_message',
+        });
+      }, 450);
+      return jsonResponse({
+        request_id: String(body.request_id ?? `demo-req-${Date.now()}`),
+        group_id: groupId,
+        operation: 'post_message',
+        revision: group.revision,
+        seq: userMsg.seq,
+        message_id: userMsg.id,
+        replayed: false,
+      });
+    }
   }
 
   // Tasks & goals
